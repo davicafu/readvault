@@ -12,16 +12,20 @@ const ACTION = 96;
 const SLOP = 8;
 // Opening one entry closes any other one.
 const OPENED = "readvault:swipe-open";
+// A swipe released past this share of the entry's width runs its action
+// at once, as a tap on the button would.
+const FULL = 0.55;
 
 // to is where the move left the entry: state may not have caught up yet
-// when the finger lifts after a quick swipe.
-type Drag = { x: number; y: number; from: number; to: number; axis: "x" | "y" | null };
+// when the finger lifts after a quick swipe. width is the entry's.
+type Drag = { x: number; y: number; from: number; to: number; width: number; axis: "x" | "y" | null };
 
 // SwipeActions is a list entry (an <li>) that a touch screen can swipe open:
 // to the left it shows Delete, which deletes the article for good; to the
-// right it shows Mark read, or Mark unread for a read article. A mouse or a
-// keyboard does not swipe: the article page has both actions for them. A
-// tap on an open entry closes it instead of opening the article.
+// right it shows Mark read, or Mark unread for a read article. Swiping past
+// most of the entry runs the action without the tap. A mouse or a keyboard
+// does not swipe: the article page has both actions for them. A tap on an
+// open entry closes it instead of opening the article.
 export function SwipeActions({
   id,
   title,
@@ -36,6 +40,8 @@ export function SwipeActions({
   const router = useRouter();
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
+  // The swipe has gone far enough that letting go runs the action.
+  const [armed, setArmed] = useState(false);
   const [busy, setBusy] = useState<"delete" | "read" | null>(null);
   const [gone, setGone] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -65,7 +71,8 @@ export function SwipeActions({
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "touch" || busy) return;
-    drag.current = { x: e.clientX, y: e.clientY, from: offset, to: offset, axis: null };
+    const width = e.currentTarget.getBoundingClientRect().width;
+    drag.current = { x: e.clientX, y: e.clientY, from: offset, to: offset, width, axis: null };
   };
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -87,8 +94,9 @@ export function SwipeActions({
       }
       setDragging(true);
     }
-    d.to = Math.min(ACTION * 1.4, Math.max(-ACTION * 1.4, d.from + dx));
+    d.to = Math.min(d.width, Math.max(-d.width, d.from + dx));
     setOffset(d.to);
+    setArmed(Math.abs(d.to) > d.width * FULL);
   };
 
   const onPointerUp = () => {
@@ -97,8 +105,17 @@ export function SwipeActions({
     if (!d) return;
     if (d.axis === "x") {
       setDragging(false);
+      setArmed(false);
       swallowNextClick();
-      settle(d.to < -ACTION / 2 ? -ACTION : d.to > ACTION / 2 ? ACTION : 0);
+      if (d.to < -d.width * FULL) {
+        setOffset(-d.width);
+        void remove();
+      } else if (d.to > d.width * FULL) {
+        setOffset(d.width);
+        void toggleRead();
+      } else {
+        settle(d.to < -ACTION / 2 ? -ACTION : d.to > ACTION / 2 ? ACTION : 0);
+      }
     } else if (open) {
       // A tap on an open entry closes it.
       swallowNextClick();
@@ -109,6 +126,7 @@ export function SwipeActions({
   const onPointerCancel = () => {
     drag.current = null;
     setDragging(false);
+    setArmed(false);
     setOffset((o) => (o < -ACTION / 2 ? -ACTION : o > ACTION / 2 ? ACTION : 0));
   };
 
@@ -152,7 +170,7 @@ export function SwipeActions({
   if (gone) return null;
 
   return (
-    <li className="entry" data-dragging={dragging ? "" : undefined}>
+    <li className="entry" data-dragging={dragging ? "" : undefined} data-armed={armed ? "" : undefined}>
       <button
         type="button"
         className="swipe-action swipe-read"
