@@ -91,14 +91,14 @@ $(WEB_DIR)/node_modules: $(WEB_DIR)/package-lock.json | node-check
 	@touch $@
 
 .PHONY: dev
-dev: node-check migrate $(WEB_DIR)/node_modules ## Run Postgres (unless DB=external), migrations, the API on :8080 and the web app on :3000
+dev: node-check migrate $(WEB_DIR)/node_modules ## Run Postgres (unless DB=external), migrations, the API on :8080 and the web app on :3001
 	@trap 'kill 0' EXIT; \
 	(cd $(API_DIR) && go run ./cmd/api) & \
 	(cd $(WEB_DIR) && npm run dev) & \
 	wait
 
 .PHONY: start
-start: node-check migrate build ## Build and run the app as in production: the compiled API on :8080 and the built web app on :3000
+start: node-check migrate build ## Build and run the app as in production: the compiled API on :8080 and the built web app on :3001
 	@trap 'kill 0' EXIT; \
 	$(API_DIR)/bin/api & \
 	(cd $(WEB_DIR) && npm start) & \

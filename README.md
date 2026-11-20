@@ -37,12 +37,12 @@ Compose runs PostgreSQL 17. To use your own server instead (PostgreSQL 15 or lat
 Then:
 
 ```bash
-make start                  # Postgres, migrations, build, then the app on http://localhost:3000
+make start                  # Postgres, migrations, build, then the app on http://localhost:3001
 ```
 
 This is how to use ReadVault day to day. It builds the API and the web app and runs them as in production: faster pages and no Next.js development tools. Each run builds again, so it takes a minute to start; Ctrl+C stops both.
 
-Open http://localhost:3000, choose **Add articles** and import a bookmarks file. To try it without your own export, import `fixtures/bookmarks.html`.
+Open http://localhost:3001, choose **Add articles** and import a bookmarks file. To try it without your own export, import `fixtures/bookmarks.html`.
 
 To work on the code, run `make dev` instead: the API runs from source and the web app reloads on every change, with Next.js's development tools.
 
@@ -50,7 +50,7 @@ The first `make` run creates `.env` with a random database password; edit it to 
 
 ### Install as an app
 
-ReadVault can be installed from the browser and then opens in its own window, with its icon in the dock, start menu or home screen. Browsers offer this only on `http://localhost` or over HTTPS, so on another device open it through an HTTPS address (for example one from `tailscale serve`), not `http://<ip>:3000`.
+ReadVault can be installed from the browser and then opens in its own window, with its icon in the dock, start menu or home screen. Browsers offer this only on `http://localhost` or over HTTPS, so on another device open it through an HTTPS address (for example one from `tailscale serve`), not `http://<ip>:3001`.
 
 - **Chrome, Edge or Brave on a computer**: the install icon at the right of the address bar, or the menu's **Install ReadVault**.
 - **Android (Chrome)**: menu ⋮ → **Add to Home screen** → **Install**.
@@ -102,7 +102,7 @@ The defaults are for local development. In production, pass the variables from y
 ## How it fits together
 
 ```text
-browser ──> apps/web (Next.js, :3000) ──/api/*──> services/api (Go, :8080) ──> Postgres (Docker)
+browser ──> apps/web (Next.js, :3001) ──/api/*──> services/api (Go, :8080) ──> Postgres (Docker)
 ```
 
 - `services/api`: the Go API, a modular monolith with a hexagonal layout. Each module (`internal/importing`, `internal/library`, `internal/content` for saved texts and downloads, `internal/tag`) holds its domain and ports, and its own adapters below it: `http` (driving), `postgres` (driven) and, for content, `fetch` (article downloads). Domain packages import no adapter. What the adapters share lives in `internal/platform`: `httpapi` (router, health checks, middleware, JSON errors, uploads) and `postgres` (pool, migrations). `cmd/api` wires the modules together. The modules share one database schema. Migrations are in `services/api/migrations` and are embedded in the binaries.
