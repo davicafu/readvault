@@ -58,6 +58,18 @@ ReadVault can be installed from the browser and then opens in its own window, wi
 
 The installed app is the same site: it needs `make start` running and shows the same library.
 
+### Design proposals
+
+`make designs`, run next to `make start` (which serves the API), builds and serves three alternative designs of the same app on their own ports, with the same library and the same functions:
+
+| Port | Design |
+|---|---|
+| 3002 | `queue`: the home starts with what is left to read |
+| 3003 | `editorial`: a magazine or book look |
+| 3004 | `compact`: a dense list for sorting many links |
+
+Each is the web app built with `NEXT_PUBLIC_RV_DESIGN=<name>` into `apps/web/.next-<name>`; its styles live in `apps/web/src/app/designs/<name>/`. The app on :3001 keeps the current design.
+
 ## Commands
 
 | Command | What it does |

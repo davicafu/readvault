@@ -3,8 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 
+import { design } from "@/config/design";
 import { readJSON, type Article } from "@/lib/api";
 import { ActionIcon } from "../ActionIcon";
+import { RowActions } from "../designs/compact/RowActions";
 
 // The width of an action button once the entry is swiped open.
 const ACTION = 96;
@@ -213,6 +215,11 @@ export function SwipeActions({
       >
         {children}
       </div>
+      {/* The compact design also shows both actions on the row, for a mouse
+          or a keyboard; they run the same requests as the swipe. */}
+      {design === "compact" ? (
+        <RowActions name={name} readAt={readAt} busy={busy} onToggleRead={toggleRead} onDelete={remove} />
+      ) : null}
       {failure ? (
         <p className="field-error" role="alert">
           {failure}

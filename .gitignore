@@ -10,6 +10,7 @@ coverage.*
 # Node / Next.js
 node_modules/
 .next/
+.next-*/
 out/
 *.tsbuildinfo
 next-env.d.ts

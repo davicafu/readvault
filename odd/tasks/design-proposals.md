@@ -1,0 +1,29 @@
+# Design proposals
+
+Objective: three alternative designs of the web app, each served on its own port next to the current one, with the same functions. Branch: `feat/design-proposals` (from `feat/full-swipe`).
+Delivery strategy: `ask-on-risk`. Test runner: `npx tsc --noEmit`, `make lint`, and headless Brave screenshots (the web app has no test runner).
+
+## Specs
+
+- **S1** "puedes cargar la skill de impeccable y hacer una anlisis de la interfaz, de posibles mejoras": done as an Impeccable critique, 24/40, saved in `.impeccable/critique/2026-11-22T22-03-28Z__apps-web-src-app.md`.
+- **S2** "ofrecerme ademas un diseño alternativo en otro endpoind para no estropear lo que ya tennemos? tiene que tener las mismas funcionalidades, eso si". Refined by L2: "Hazme las tres opciones en 3 puertos diferentes para ver las diferencias". The three options offered were:
+  - "Cola de lectura": the home starts with what is pending (Unread · N); collections and tags take second place; a calm, light paper look without halos.
+  - "Biblioteca editorial": a magazine or book look, with lots of type, columns and strong hierarchy; the folders become shelves or sections.
+  - "Herramienta compacta": dense and fast, for sorting hundreds of links; a compact list, visible keyboard shortcuts, and per-row actions with text.
+- **S3** The current design on :3001 stays as it is. Each proposal is the same code, switched by `NEXT_PUBLIC_RV_DESIGN`, built into its own `.next-<name>` and served by `make designs` on :3002 (queue), :3003 (editorial) and :3004 (compact).
+- **S4** The swipe delete stays as it is (L2: "en principio déjalo así").
+
+## Tasks
+
+- [x] T1 (S3) The design switch (`src/config/design.ts`, `data-design` on `<html>`), per-design CSS and fonts files, `distDir` from `NEXT_DIST_DIR`, and `make designs`. Route: inline.
+- [x] T2 (S2 queue) The queue design. Route: delegated (Writer trigger (a): three independent units with disjoint edit surfaces, launched together).
+- [x] T3 (S2 editorial) The editorial design. Route: delegated, same reason.
+- [x] T4 (S2 compact) The compact design. Route: delegated, same reason.
+- [x] T5 (S2, S3) Seam check: all three builds, the current build unchanged, README section, commit. Route: inline.
+
+## Log
+
+- L1 (2026-11-22, user): "puedes cargar la skill de impeccable y hacer una anlisis de la interfaz, de posibles mejoras y ofrecerme ademas un diseño alternativo en otro endpoind para no estropear lo que ya tennemos? tiene que tener las mismas funcionalidades, eso si"
+- L2 (2026-11-23, user): "Hazme las tres opciones en 3 puertos diferentes para ver las diferencias". On the swipe delete: "Porque sale como más grave? En principio déjalo así".
+- L3: While the critique ran, another local server (`webserve`, from retro-games-collection) held 127.0.0.1:8080. The web app's `API_ORIGIN` points there. The user was asked to move ReadVault's API to 8081 in `.env`. Until then, proposals are checked with `API_ORIGIN=http://[::1]:8080`.
+- L4: T2-T4 built by three parallel writers. Seam check: `tsc` ok, `make lint` ok (golangci-lint not installed, skipped), the current design builds, `make designs` serves :3002 queue, :3003 editorial, :3004 compact with 151 list entries each; :3001 has no `data-design`. `next build` adds each `.next-<name>` to `tsconfig.json` include; kept so the tree stays clean after `make designs`. Known gaps: themeColor and nav `aria-current` live in layout.tsx (unchanged); the queue's unread count reads up to 10 pages because the API has no total.

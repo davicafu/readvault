@@ -104,6 +104,20 @@ start: node-check migrate build ## Build and run the app as in production: the c
 	(cd $(WEB_DIR) && npm start) & \
 	wait
 
+# The design proposals, as name:port. Each is the same app with another look.
+DESIGNS := queue:3002 editorial:3003 compact:3004
+
+.PHONY: designs
+designs: node-check $(WEB_DIR)/node_modules ## Build and run the design proposals on :3002-3004; run it next to make start, which serves the API
+	@for d in $(DESIGNS); do n=$${d%%:*}; \
+		(cd $(WEB_DIR) && NEXT_PUBLIC_RV_DESIGN=$$n NEXT_DIST_DIR=.next-$$n npx next build) || exit 1; \
+	done
+	@trap 'kill 0' EXIT; \
+	for d in $(DESIGNS); do n=$${d%%:*}; p=$${d##*:}; \
+		(cd $(WEB_DIR) && NEXT_PUBLIC_RV_DESIGN=$$n NEXT_DIST_DIR=.next-$$n npx next start --port $$p) & \
+	done; \
+	wait
+
 .PHONY: build
 build: node-check $(WEB_DIR)/node_modules ## Build the API binaries and the production web app
 	cd $(API_DIR) && go build -o bin/api ./cmd/api && go build -o bin/migrate ./cmd/migrate

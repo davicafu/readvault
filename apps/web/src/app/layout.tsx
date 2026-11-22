@@ -4,10 +4,20 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
 import { brand } from "@/config/brand";
+import { design } from "@/config/design";
+import { fontClasses as compactFonts } from "./designs/compact/fonts";
+import { fontClasses as editorialFonts } from "./designs/editorial/fonts";
+import { fontClasses as queueFonts } from "./designs/queue/fonts";
 import { NavIcon } from "./NavIcon";
 import { Notifications } from "./Notifications";
 import { HeaderSearch } from "./HeaderSearch";
 import "./globals.css";
+// Each proposal's rules apply only under its data-design (see design.ts).
+import "./designs/queue/design.css";
+import "./designs/editorial/design.css";
+import "./designs/compact/design.css";
+
+const designFonts = { current: "", queue: queueFonts, editorial: editorialFonts, compact: compactFonts }[design];
 
 const literata = Literata({ subsets: ["latin", "latin-ext"], variable: "--font-literata", display: "swap" });
 const schibsted = Schibsted_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-schibsted", display: "swap" });
@@ -29,7 +39,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${literata.variable} ${schibsted.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${literata.variable} ${schibsted.variable} ${designFonts}`.trim()}
+      data-design={design === "current" ? undefined : design}
+      suppressHydrationWarning
+    >
       <body>
         {/* Marks the page once its first frame is on screen, so entrances
             start when they can be seen rather than while the page is still

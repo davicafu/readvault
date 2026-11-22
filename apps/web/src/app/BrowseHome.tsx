@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
 
+import { design } from "@/config/design";
 import { hostname, type Article, type Collection, type TagCount } from "@/lib/api";
 
 import { CollectionIcon, hueStyle } from "./CollectionIcon";
+import { QueueHome, type UnreadQueue } from "./designs/queue/QueueHome";
 import { TagLogo } from "./TagLogo";
 
 // latest resolves to the collection's newest articles, or null when they
@@ -17,12 +19,18 @@ export function BrowseHome({
   shelves,
   recent,
   tags,
+  queue,
 }: {
   // null when the collections could not be loaded.
   shelves: CollectionShelf[] | null;
   recent: Article[];
   tags: TagCount[];
+  // The unread articles, given only to the "queue" design.
+  queue?: UnreadQueue;
 }) {
+  if (design === "queue" && queue) {
+    return <QueueHome queue={queue} shelves={shelves} recent={recent} tags={tags} />;
+  }
   return (
     <>
       <section className="browse-section" aria-labelledby="collections-heading">

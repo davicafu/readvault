@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { design } from "@/config/design";
 import { ApiError, readJSON, type Collection } from "@/lib/api";
 
 import { ActionIcon } from "../ActionIcon";
 import { CollectionIcon, hueStyle } from "../CollectionIcon";
+import { CompactCollectionActions } from "../designs/compact/CollectionActions";
 
 function message(err: unknown): string {
   if (err instanceof ApiError) {
@@ -155,7 +157,8 @@ function SavedTexts() {
       <h2 id="saved-texts-title">Saved texts</h2>
       <p>
         Each article can keep its text and images for reading later. Delete them to free space; the articles stay in
-        your library. To clear one collection, use <strong>Delete texts</strong> (the page with a cross) on its row.
+        your library. To clear one collection, use <strong>Delete texts</strong>
+        {design === "compact" ? "" : " (the page with a cross)"} on its row.
       </p>
       <button className="button button-danger button-with-icon" type="button" onClick={removeAll} disabled={busy}>
         <ActionIcon name="clearText" />
@@ -276,21 +279,31 @@ function CollectionRow({
               {c.articles} {c.articles === 1 ? "article" : "articles"}
             </span>
           </span>
-          {/* Icons only; each name shows on hover or keyboard focus. */}
-          <span className="collection-actions">
-            <button className="icon-button" type="button" onClick={() => setEditing(true)} disabled={busy} aria-label={`Rename ${c.name}`}>
-              <ActionIcon name="rename" />
-              <span className="icon-button-tip" aria-hidden="true">Rename</span>
-            </button>
-            <button className="icon-button" type="button" onClick={clearTexts} disabled={busy} aria-label={`Delete the texts of ${c.name}`}>
-              <ActionIcon name="clearText" />
-              <span className="icon-button-tip" aria-hidden="true">Delete texts</span>
-            </button>
-            <button className="icon-button icon-button-danger" type="button" onClick={remove} disabled={busy} aria-label={`Delete ${c.name}`}>
-              <ActionIcon name="delete" />
-              <span className="icon-button-tip" aria-hidden="true">Delete</span>
-            </button>
-          </span>
+          {design === "compact" ? (
+            <CompactCollectionActions
+              name={c.name}
+              busy={busy}
+              onRename={() => setEditing(true)}
+              onClearTexts={clearTexts}
+              onDelete={remove}
+            />
+          ) : (
+            /* Icons only; each name shows on hover or keyboard focus. */
+            <span className="collection-actions">
+              <button className="icon-button" type="button" onClick={() => setEditing(true)} disabled={busy} aria-label={`Rename ${c.name}`}>
+                <ActionIcon name="rename" />
+                <span className="icon-button-tip" aria-hidden="true">Rename</span>
+              </button>
+              <button className="icon-button" type="button" onClick={clearTexts} disabled={busy} aria-label={`Delete the texts of ${c.name}`}>
+                <ActionIcon name="clearText" />
+                <span className="icon-button-tip" aria-hidden="true">Delete texts</span>
+              </button>
+              <button className="icon-button icon-button-danger" type="button" onClick={remove} disabled={busy} aria-label={`Delete ${c.name}`}>
+                <ActionIcon name="delete" />
+                <span className="icon-button-tip" aria-hidden="true">Delete</span>
+              </button>
+            </span>
+          )}
         </>
       )}
       {failure ? (

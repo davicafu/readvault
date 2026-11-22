@@ -9,6 +9,7 @@ import {
   type Sort,
   type TagCount,
 } from "@/lib/api";
+import { design } from "@/config/design";
 import { formatDate } from "@/lib/format";
 import { apiGet } from "@/lib/server-api";
 
@@ -25,6 +26,15 @@ const sortLabels: Record<Sort, string> = {
   created_asc: "Oldest first",
   title_asc: "Title, A to Z",
   title_desc: "Title, Z to A",
+};
+
+// The compact design's shorter sort labels, so the four fit on a phone's
+// line; each link keeps its full label for assistive technology.
+const compactSortLabels: Record<Sort, string> = {
+  created_desc: "Newest",
+  created_asc: "Oldest",
+  title_asc: "A–Z",
+  title_desc: "Z–A",
 };
 
 type TextFilter = "" | "complete" | "incomplete" | "failed" | "missing";
@@ -135,6 +145,11 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Sea
       <div className="list-controls">
         <ReadLinks filters={filters} />
         <SortLinks filters={filters} />
+        {design === "compact" ? (
+          <p className="cv-keys">
+            <kbd>/</kbd> Search
+          </p>
+        ) : null}
       </div>
 
       {filters.q || filters.tags.length > 0 || filters.text ? (
@@ -200,15 +215,27 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Sea
 function SortLinks({ filters }: { filters: Filters }) {
   return (
     <nav className="sort-links" aria-label="Order">
-      {(Object.entries(sortLabels) as [Sort, string][]).map(([value, label]) => (
-        <Link
-          key={value}
-          href={libraryHref(filters, { sort: value })}
-          aria-current={filters.sort === value ? "true" : undefined}
-        >
-          {label}
-        </Link>
-      ))}
+      {design === "compact" ? <span className="cv-control-label" aria-hidden="true">Sort</span> : null}
+      {(Object.entries(sortLabels) as [Sort, string][]).map(([value, label]) =>
+        design === "compact" ? (
+          <Link
+            key={value}
+            href={libraryHref(filters, { sort: value })}
+            aria-current={filters.sort === value ? "true" : undefined}
+            aria-label={label}
+          >
+            {compactSortLabels[value]}
+          </Link>
+        ) : (
+          <Link
+            key={value}
+            href={libraryHref(filters, { sort: value })}
+            aria-current={filters.sort === value ? "true" : undefined}
+          >
+            {label}
+          </Link>
+        ),
+      )}
     </nav>
   );
 }

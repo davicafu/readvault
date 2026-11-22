@@ -1,9 +1,12 @@
 import { permanentRedirect } from "next/navigation";
 
+import { design } from "@/config/design";
 import { ApiError, type ArticlePage, type Collection, type TagCount } from "@/lib/api";
 import { apiGet } from "@/lib/server-api";
 
 import { BrowseHome, type CollectionShelf } from "./BrowseHome";
+import type { UnreadQueue } from "./designs/queue/QueueHome";
+import { countUnread } from "./designs/queue/unread";
 import { EmptyLibrary, LibraryError } from "./LibraryNotices";
 
 // The front page previews the latest articles of this many collections.
@@ -40,6 +43,14 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
 // explore, the latest articles and the tags. Each part is optional, so a
 // failed request hides that part only.
 async function FrontPage() {
+  // The "queue" design starts the page with the next unread articles.
+  const unreadNext =
+    design === "queue"
+      ? apiGet<ArticlePage>(`/api/articles?read=false&limit=${RECENT_SIZE}`).then(
+          (p) => p.items,
+          () => null,
+        )
+      : null;
   const [collectionList, tagList, recentList] = await Promise.allSettled([
     apiGet<{ collections: Collection[] }>("/api/collections"),
     apiGet<{ tags: TagCount[] }>("/api/tags"),
@@ -87,10 +98,18 @@ async function FrontPage() {
     }));
   }
 
+  const queue: UnreadQueue | undefined =
+    unreadNext === null ? undefined : { next: await unreadNext, count: countUnread().catch(() => null) };
+
   return (
     <>
       <h1 className="visually-hidden">Library</h1>
-      <BrowseHome shelves={shelves} recent={recent} tags={tagList.status === "fulfilled" ? tagList.value.tags : []} />
+      <BrowseHome
+        shelves={shelves}
+        recent={recent}
+        tags={tagList.status === "fulfilled" ? tagList.value.tags : []}
+        queue={queue}
+      />
     </>
   );
 }

@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Each design proposal builds into its own folder (make designs), next to
+  // the app's .next.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // No Next.js badge in the corner while developing; build errors still show.
   devIndicators: false,
   async headers() {
