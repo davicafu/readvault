@@ -9,7 +9,6 @@ import {
   type Sort,
   type TagCount,
 } from "@/lib/api";
-import { getDesign } from "@/lib/design-server";
 import { formatDate } from "@/lib/format";
 import { apiGet } from "@/lib/server-api";
 
@@ -26,15 +25,6 @@ const sortLabels: Record<Sort, string> = {
   created_asc: "Oldest first",
   title_asc: "Title, A to Z",
   title_desc: "Title, Z to A",
-};
-
-// The compact design's shorter sort labels, so the four fit on a phone's
-// line; each link keeps its full label for assistive technology.
-const compactSortLabels: Record<Sort, string> = {
-  created_desc: "Newest",
-  created_asc: "Oldest",
-  title_asc: "A–Z",
-  title_desc: "Z–A",
 };
 
 type TextFilter = "" | "complete" | "incomplete" | "failed" | "missing";
@@ -101,7 +91,6 @@ function libraryHref(f: Filters, overrides: Partial<Filters> = {}): string {
 // text, sort and cursor. Without filters it lists every article.
 export default async function ArticlesPage({ searchParams }: { searchParams: SearchParams }) {
   const filters = readFilters(await searchParams);
-  const compact = (await getDesign()) === "compact";
   const filtered =
     filters.q !== "" || filters.tags.length > 0 || filters.collection !== "" || filters.text !== "" || filters.read !== "";
   const cleared: Filters = { ...filters, q: "", tags: [], collection: "", text: "", read: "" };
@@ -145,12 +134,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Sea
       )}
       <div className="list-controls">
         <ReadLinks filters={filters} />
-        <SortLinks filters={filters} compact={compact} />
-        {compact ? (
-          <p className="cv-keys">
-            <kbd>/</kbd> Search
-          </p>
-        ) : null}
+        <SortLinks filters={filters} />
       </div>
 
       {filters.q || filters.tags.length > 0 || filters.text ? (
@@ -213,30 +197,18 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Sea
 }
 
 // SortLinks orders the list; the search box is in the page header.
-function SortLinks({ filters, compact }: { filters: Filters; compact: boolean }) {
+function SortLinks({ filters }: { filters: Filters }) {
   return (
     <nav className="sort-links" aria-label="Order">
-      {compact ? <span className="cv-control-label" aria-hidden="true">Sort</span> : null}
-      {(Object.entries(sortLabels) as [Sort, string][]).map(([value, label]) =>
-        compact ? (
-          <Link
-            key={value}
-            href={libraryHref(filters, { sort: value })}
-            aria-current={filters.sort === value ? "true" : undefined}
-            aria-label={label}
-          >
-            {compactSortLabels[value]}
-          </Link>
-        ) : (
-          <Link
-            key={value}
-            href={libraryHref(filters, { sort: value })}
-            aria-current={filters.sort === value ? "true" : undefined}
-          >
-            {label}
-          </Link>
-        ),
-      )}
+      {(Object.entries(sortLabels) as [Sort, string][]).map(([value, label]) => (
+        <Link
+          key={value}
+          href={libraryHref(filters, { sort: value })}
+          aria-current={filters.sort === value ? "true" : undefined}
+        >
+          {label}
+        </Link>
+      ))}
     </nav>
   );
 }

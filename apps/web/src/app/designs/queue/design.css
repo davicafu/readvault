@@ -532,7 +532,7 @@
     padding-inline: 0.65rem 0.5rem;
   }
 
-  :root[data-layout="queue"] .bell {
+  :root[data-layout="queue"] .masthead-tools {
     order: 2;
     margin-left: 0;
   }

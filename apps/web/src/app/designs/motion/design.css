@@ -1,0 +1,355 @@
+/* The "motion" design: the current design with new motion. Every rule is
+   scoped to :root[data-design="motion"]. Colours, type and layout stay the
+   current design's; only what moves, and how, changes.
+
+   The idea: a reading tool that stays still until a person acts. One
+   authored moment, the home's folders filing their latest sheets and
+   closing, one after another; everything else is feedback that answers a
+   hover, a press, an opening, a swipe or a change of read state, from the
+   small set of timings below. Nothing loops in the background (the aurora
+   settles once and rests) and nothing waits for the scroll to show itself:
+   every element's resting style is visible, so a stopped or skipped
+   animation never hides content. */
+
+:root[data-design="motion"] {
+  /* Arrivals decelerate; exits accelerate away; moves in place do both. */
+  --mv-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --mv-ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --mv-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --mv-instant: 120ms; /* press, hover colour */
+  --mv-quick: 180ms; /* menus, small state changes */
+  --mv-base: 260ms; /* panels, the swipe settle, arriving pages */
+  --mv-slow: 420ms; /* hover choreography of the folders */
+  --mv-focal: 560ms; /* one folder filing its sheets */
+  --mv-stagger: 70ms; /* between folders, capped at eight */
+
+  /* Lets an opening <details> grow to its content's height. */
+  interpolate-size: allow-keywords;
+}
+
+/* The scroll reveal is gone: list entries, tags, rows, folders and the text
+   are where they belong as soon as they are on screen. */
+:root[data-design="motion"] :is(.entry, .recent-item, .tag-cloud li, .collection-row, .folder, .prose > *) {
+  animation: none;
+}
+
+/* The aurora rises once with the first page and then rests: no endless
+   drift costing battery while someone reads. */
+:root[data-design="motion"] .backdrop span {
+  animation: mv-aurora 1400ms var(--mv-ease-out) backwards;
+}
+
+@keyframes mv-aurora {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+/* Arriving on a page: the layout (and so .page) stays across client-side
+   navigation, but the route's own content is new, so it is what settles in.
+   Changing a filter or the order keeps the same content and does not
+   replay it. */
+:root[data-design="motion"] .page {
+  animation: none;
+}
+
+:root[data-design="motion"] .page > * {
+  animation: mv-arrive var(--mv-base) var(--mv-ease-out) backwards;
+}
+
+@keyframes mv-arrive {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+/* A skeleton appears only when loading takes long enough to notice it,
+   rather than flashing on a fast page. */
+:root[data-design="motion"] .page > :is([aria-busy="true"], :has(> .skeleton)) {
+  animation-delay: 180ms;
+}
+
+:root[data-design="motion"] .skeleton {
+  animation-duration: 1.8s;
+  animation-timing-function: var(--mv-ease-in-out);
+}
+
+/* The authored moment: each folder files its latest articles. Its back
+   appears, the sheets drop into it, and the front swings shut over them,
+   the same hinge the hover opens again. Folders follow one another, and the
+   whole shelf is in place within about a second. It runs as soon as the
+   page is shown, never waiting for a script (layout.tsx's data-painted flag
+   no longer holds it), and the sparkle veil is gone. */
+:root[data-design="motion"] .folder-dust {
+  display: none;
+}
+
+:root[data-design="motion"] .folder > * {
+  --mv-at: calc(min(var(--i, 0), 8) * var(--mv-stagger));
+  animation: none;
+  animation-play-state: running;
+}
+
+:root[data-design="motion"] .folder > .folder-back {
+  animation: mv-folder-back calc(var(--mv-focal) * 0.5) var(--mv-ease-out) backwards;
+  animation-delay: var(--mv-at);
+}
+
+:root[data-design="motion"] .folder-sheets li {
+  animation: mv-sheet-drop calc(var(--mv-focal) * 0.6) var(--mv-ease-out) backwards;
+  animation-delay: calc(var(--mv-at) + 60ms + var(--j, 0) * 45ms);
+}
+
+:root[data-design="motion"] .folder > .folder-front {
+  animation: mv-folder-shut var(--mv-focal) var(--mv-ease-out) backwards;
+  animation-delay: calc(var(--mv-at) + 120ms);
+}
+
+@keyframes mv-folder-back {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+@keyframes mv-sheet-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-1.25rem);
+  }
+}
+
+@keyframes mv-folder-shut {
+  from {
+    opacity: 0;
+    transform: perspective(800px) rotateX(-40deg);
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+/* Hover keeps the folder itself still, so its edge never slides out from
+   under the pointer; its parts rise instead, while the sheets fan and the
+   front tilts open as before. */
+:root[data-design="motion"] .folder {
+  transition: none;
+}
+
+:root[data-design="motion"] .folder:is(:hover, :focus-within) {
+  transform: none;
+}
+
+:root[data-design="motion"] .folder > :is(.folder-back, .folder-sheets, .folder-front) {
+  transition: translate var(--mv-slow) var(--mv-ease-out);
+}
+
+:root[data-design="motion"] .folder:is(:hover, :focus-within) > :is(.folder-back, .folder-sheets, .folder-front) {
+  translate: 0 -4px;
+}
+
+:root[data-design="motion"] .folder-front,
+:root[data-design="motion"] .folder-sheet,
+:root[data-design="motion"] .folder-mark {
+  transition:
+    transform var(--mv-slow) var(--mv-ease-out),
+    translate var(--mv-slow) var(--mv-ease-out);
+}
+
+:root[data-design="motion"] .folder-glow {
+  transition:
+    opacity var(--mv-slow) var(--mv-ease-out),
+    transform var(--mv-slow) var(--mv-ease-out);
+}
+
+/* Feedback: hover changes colour quickly, a press gives way under the
+   pointer. Only the pressed control moves, by scale, so nothing beside it
+   shifts. */
+:root[data-design="motion"] :is(.button, .icon-button, .bell-button, .filter-tabs button, .sort-links a, .nav a, .tag, .entry-collection, .suggestion, .collection-hop a, .toc-list a) {
+  transition:
+    color var(--mv-instant) ease,
+    background-color var(--mv-quick) ease,
+    border-color var(--mv-quick) ease,
+    filter var(--mv-instant) ease,
+    scale var(--mv-instant) var(--mv-ease-out);
+}
+
+:root[data-design="motion"] :is(.button, .icon-button, .bell-button, .filter-tabs button):active:not([disabled]) {
+  scale: 0.96;
+}
+
+:root[data-design="motion"] :is(.sort-links a, .nav a, .tag, .entry-collection):active {
+  scale: 0.97;
+}
+
+:root[data-design="motion"] :is(.entry-title, .recent-title, .folder-sheet, .wordmark) {
+  transition: color var(--mv-instant) ease;
+}
+
+/* The search field and the file drop zone. */
+:root[data-design="motion"] .header-search {
+  transition:
+    border-color var(--mv-quick) ease,
+    background-color var(--mv-quick) ease,
+    box-shadow var(--mv-base) var(--mv-ease-out);
+}
+
+:root[data-design="motion"] .header-search-key {
+  transition: opacity var(--mv-instant) ease;
+}
+
+/* Name tips on the icon buttons rise in quickly and leave at once. */
+:root[data-design="motion"] .icon-button-tip {
+  transition:
+    opacity var(--mv-instant) ease,
+    transform var(--mv-instant) var(--mv-ease-in);
+}
+
+:root[data-design="motion"] :is(.icon-button:hover, .icon-button:focus-visible, .icon-button:active) .icon-button-tip {
+  transition:
+    opacity var(--mv-quick) ease,
+    transform var(--mv-quick) var(--mv-ease-out);
+}
+
+/* Menus and panels open out of what opened them: the search's suggestions
+   and help drop from the field, the bell's and the design picker's panels
+   from their buttons at the right. They close at once. */
+:root[data-design="motion"] :is(.header-search-menu, .header-search-help) {
+  transform-origin: top center;
+  animation: mv-menu var(--mv-quick) var(--mv-ease-out);
+}
+
+:root[data-design="motion"] .bell-panel {
+  transform-origin: top right;
+  transition:
+    opacity var(--mv-quick) ease,
+    transform var(--mv-base) var(--mv-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-0.4rem) scale(0.97);
+  }
+}
+
+@keyframes mv-menu {
+  from {
+    opacity: 0;
+    transform: translateY(-0.3rem) scale(0.98);
+  }
+}
+
+/* The chip of the collection being searched snaps in. */
+:root[data-design="motion"] .header-search-chip {
+  animation: mv-chip var(--mv-quick) var(--mv-ease-out);
+}
+
+@keyframes mv-chip {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+/* Panels that fold open (the article editor, the text options) grow to
+   their height and fold away again; the chevron turns with them. */
+:root[data-design="motion"] :is(.editor-panel, .text-options)::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  /* Room for the focus rings of the controls at its edges. */
+  overflow-clip-margin: 0.5rem;
+  transition:
+    block-size var(--mv-base) var(--mv-ease-out),
+    content-visibility var(--mv-base) allow-discrete;
+}
+
+:root[data-design="motion"] :is(.editor-panel, .text-options)[open]::details-content {
+  block-size: auto;
+}
+
+:root[data-design="motion"] .editor-panel > summary::before {
+  transition: transform var(--mv-base) var(--mv-ease-out);
+}
+
+/* The swipe: while the finger drags, the entry follows it exactly; let go,
+   and it settles to closed or open with a deceleration, the coloured action
+   shrinking along with it instead of vanishing the moment it closes. */
+:root[data-design="motion"] .entry-body {
+  transition: translate var(--mv-base) var(--mv-ease-out);
+}
+
+:root[data-design="motion"] .swipe-action {
+  transition:
+    width var(--mv-base) var(--mv-ease-out),
+    display var(--mv-base) allow-discrete;
+}
+
+:root[data-design="motion"] .entry[data-dragging] :is(.entry-body, .swipe-action) {
+  transition: none;
+}
+
+/* Past the point where letting go runs the action, the icon grows. */
+:root[data-design="motion"] .swipe-action svg {
+  transition: scale var(--mv-quick) var(--mv-ease-out);
+}
+
+/* Read and unread: when an article becomes read, its "Read" mark stamps in
+   (in the list and on the article page). */
+:root[data-design="motion"] :is(.entry-read, .read-state-note) {
+  transition:
+    opacity var(--mv-base) ease,
+    translate var(--mv-base) var(--mv-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    translate: -0.25rem 0;
+  }
+}
+
+:root[data-design="motion"] :is(.entry-read, .read-state-note) .action-icon {
+  transition: scale var(--mv-base) var(--mv-ease-out);
+
+  @starting-style {
+    scale: 0.4;
+  }
+}
+
+/* Errors and notices that answer an action appear rather than pop. */
+:root[data-design="motion"] :is(.field-error, .notice) {
+  transition:
+    opacity var(--mv-quick) ease,
+    translate var(--mv-quick) var(--mv-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 -0.25rem;
+  }
+}
+
+/* The download dot breathes more slowly. */
+:root[data-design="motion"] :is(.pulse-dot, .bell-dot-busy) {
+  animation-duration: 2s;
+  animation-timing-function: var(--mv-ease-in-out);
+}
+
+/* Reduced motion: globals.css stops every animation and transition, and
+   every element above is visible at rest. Feedback that only fades or
+   changes colour comes back, without movement. */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-design="motion"] :is(.button, .icon-button, .bell-button, .filter-tabs button, .sort-links a, .nav a, .tag, .entry-collection, .toc-list a) {
+    transition:
+      color var(--mv-instant) ease,
+      background-color var(--mv-quick) ease,
+      border-color var(--mv-quick) ease !important;
+  }
+
+  :root[data-design="motion"] :is(.bell-panel, .entry-read, .read-state-note, .field-error, .notice, .icon-button-tip) {
+    transition: opacity var(--mv-quick) ease !important;
+  }
+
+  :root[data-design="motion"] :is(.button, .icon-button, .bell-button, .filter-tabs button, .sort-links a, .nav a, .tag, .entry-collection):active {
+    scale: none !important;
+  }
+}

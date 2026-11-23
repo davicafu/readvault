@@ -5,8 +5,6 @@ import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "
 
 import { readJSON, type Article } from "@/lib/api";
 import { ActionIcon } from "../ActionIcon";
-import { RowActions } from "../designs/compact/RowActions";
-import { useDesign } from "../DesignContext";
 
 // The width of an action button once the entry is swiped open.
 const ACTION = 96;
@@ -40,7 +38,6 @@ export function SwipeActions({
   children: ReactNode;
 }) {
   const router = useRouter();
-  const design = useDesign();
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
   // The swipe has gone far enough that letting go runs the action.
@@ -216,11 +213,6 @@ export function SwipeActions({
       >
         {children}
       </div>
-      {/* The compact design also shows both actions on the row, for a mouse
-          or a keyboard; they run the same requests as the swipe. */}
-      {design === "compact" ? (
-        <RowActions name={name} readAt={readAt} busy={busy} onToggleRead={toggleRead} onDelete={remove} />
-      ) : null}
       {failure ? (
         <p className="field-error" role="alert">
           {failure}

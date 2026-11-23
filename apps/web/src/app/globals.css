@@ -210,6 +210,8 @@ body::before {
 }
 
 .masthead-inner {
+  /* The header menus' panels open from its right edge (.masthead-tools). */
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -226,7 +228,7 @@ body::before {
 .header-search {
   position: relative;
   display: flex;
-  flex: 1 1 18rem;
+  flex: 1 1 15rem;
   /* Shrink below its content (a collection chip widens it) rather than
      push the menu or the bell onto another line. */
   min-width: 0;
@@ -2903,28 +2905,92 @@ body:has(.article-with-toc) .masthead-inner {
   margin: 0;
 }
 
-/* The design picker at the foot of every page (DesignPicker.tsx). */
-.design-picker {
+/* The header's design menu (DesignPicker.tsx). Its button and panel take the
+   bell's look; the options are radio buttons, one per design. */
+/* The design menu and the bell share one place in the header; their panels
+   open under the header, at its right edge, wherever the group wraps to. */
+.masthead-tools {
   display: flex;
-  gap: 0.5rem;
+  flex: none;
   align-items: center;
-  justify-content: center;
-  padding: 2rem var(--space) 3rem;
-  font-family: var(--font-ui);
+  gap: 0.25rem;
+}
+
+.masthead-tools .bell {
+  position: static;
+}
+
+.masthead-tools .bell-panel {
+  right: 1rem;
+}
+
+.design-menu {
+  flex: none;
+}
+
+.design-panel {
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.6rem;
+  min-inline-size: 0;
+}
+
+.design-panel legend {
+  float: left;
+  padding: 0.2rem 0.5rem 0.4rem;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.design-panel[aria-busy="true"] {
+  cursor: progress;
+}
+
+.design-option {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  padding: 0.55rem 0.5rem;
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+}
+
+.design-option:hover,
+.design-option:has(input:checked) {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.design-option input {
+  flex: none;
+  margin: 0.2rem 0 0;
+  accent-color: var(--accent);
+}
+
+.design-option-text {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.design-option-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.design-option-note {
   font-size: var(--step--1);
   color: var(--ink-soft);
 }
 
-.design-picker select {
-  max-width: 100%;
-  font: inherit;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  padding: 0.35rem 0.5rem;
-}
+/* On a phone the menu and the bell sit on the name's line, at the right. */
+@media (max-width: 760px) {
+  .masthead-tools {
+    order: 1;
+    margin-left: auto;
+  }
 
-.design-picker select[aria-busy="true"] {
-  opacity: 0.6;
+  .masthead-tools .bell {
+    order: 0;
+    margin-left: 0;
+  }
 }

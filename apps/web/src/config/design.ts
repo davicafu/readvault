@@ -1,14 +1,15 @@
 // The designs the app can show. "current" is the default; the others are
-// proposals a person picks at the foot of any page (DesignPicker). The choice
+// proposals a person picks from the header (DesignPicker). The choice
 // lives in the rv-design cookie of that browser, so the server renders the
 // chosen design from the first byte.
 export const designs = [
-  { id: "current", label: "Current", layout: "current" },
-  { id: "queue-own", label: "Reading queue, current colors", layout: "queue" },
-  { id: "queue-glow", label: "Reading queue, current colors and glow", layout: "queue" },
-  { id: "queue", label: "Reading queue, paper", layout: "queue" },
-  { id: "editorial", label: "Editorial", layout: "editorial" },
-  { id: "compact", label: "Compact", layout: "compact" },
+  { id: "current", label: "Current", note: "Collections first, with glow", layout: "current" },
+  { id: "motion", label: "Current, new motion", note: "The same, with reworked animations", layout: "current" },
+  { id: "queue-own", label: "Reading queue", note: "Unread first, current colors, flat", layout: "queue" },
+  { id: "queue-glow", label: "Reading queue with glow", note: "Unread first, current colors and glow", layout: "queue" },
+  { id: "queue", label: "Reading queue on paper", note: "Unread first, warm paper and ink", layout: "queue" },
+  { id: "focus", label: "Focus", note: "Unread first, one calm column", layout: "queue" },
+  { id: "editorial", label: "Editorial", note: "A magazine contents page", layout: "editorial" },
 ] as const;
 
 export type Design = (typeof designs)[number]["id"];

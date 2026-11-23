@@ -65,11 +65,12 @@ At the foot of every page, **Design** switches the app's look in place. The choi
 | Design | What changes |
 |---|---|
 | Current | The app as it is, and the default |
+| Current, new motion | The current design with reworked animations |
 | Reading queue, current colors | The home starts with what is left to read; the app's colors, flat |
 | Reading queue, current colors and glow | The same, with the app's halos and glass header |
 | Reading queue, paper | The same home on warm paper |
 | Editorial | A magazine or book look |
-| Compact | A dense list for sorting many links, with labeled row actions |
+| Focus | The reading queue as one calm column, with its own palette |
 
 Each design's styles live in `apps/web/src/app/designs/<name>/`, scoped to its `data-design` or `data-layout`, and the list is in `apps/web/src/config/design.ts`.
 

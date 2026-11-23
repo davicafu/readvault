@@ -6,8 +6,8 @@ import { Suspense, type ReactNode } from "react";
 import { brand } from "@/config/brand";
 import { layoutOf } from "@/config/design";
 import { getDesign } from "@/lib/design-server";
-import { fontClasses as compactFonts } from "./designs/compact/fonts";
 import { fontClasses as editorialFonts } from "./designs/editorial/fonts";
+import { fontClasses as focusFonts } from "./designs/focus/fonts";
 import { fontClasses as queueFonts } from "./designs/queue/fonts";
 import { DesignPicker } from "./DesignPicker";
 import { DesignProvider } from "./DesignContext";
@@ -19,11 +19,12 @@ import "./globals.css";
 // config/design.ts).
 import "./designs/queue/design.css";
 import "./designs/editorial/design.css";
-import "./designs/compact/design.css";
+import "./designs/focus/design.css";
+import "./designs/motion/design.css";
 
 // The proposals' fonts are not preloaded, so a browser downloads them only
 // for the design it shows.
-const designFonts = [queueFonts, editorialFonts, compactFonts].filter(Boolean).join(" ");
+const designFonts = [queueFonts, editorialFonts, focusFonts].filter(Boolean).join(" ");
 
 const literata = Literata({ subsets: ["latin", "latin-ext"], variable: "--font-literata", display: "swap" });
 const schibsted = Schibsted_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-schibsted", display: "swap" });
@@ -104,12 +105,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 </li>
               </ul>
             </nav>
-            <Notifications />
+            <div className="masthead-tools">
+              <DesignProvider design={design}>
+                <DesignPicker />
+              </DesignProvider>
+              <Notifications />
+            </div>
           </div>
         </header>
         <DesignProvider design={design}>
           <main className="page">{children}</main>
-          <DesignPicker />
         </DesignProvider>
       </body>
     </html>

@@ -24,6 +24,8 @@ const paths = {
   read: ["M12 6.5c-2-1.5-4.5-2-7.5-2v13c3 0 5.5.5 7.5 2c2-1.5 4.5-2 7.5-2v-13c-3 0-5.5.5-7.5 2z", "M12 6.5v13"],
   // A closed book: marking an article unread again.
   unread: ["M6.5 4.5h11v15h-11a1.5 1.5 0 0 1-1.5-1.5V6a1.5 1.5 0 0 1 1.5-1.5z", "M5 16.5a1.5 1.5 0 0 1 1.5-1.5h11"],
+  // A circle half shaded: choosing the app's design.
+  design: ["M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z", "M12 3.5v17", "M12 8l4.5-3.2", "M12 13l7-5", "M12 18l7.5-5.2"],
   // A circling arrow: trying again.
   // A box with an arrow leaving it: opening in a new tab.
   open: ["M13.5 4.5h6v6", "M19.5 4.5L11 13", "M10 5.5H5.5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V14"],
