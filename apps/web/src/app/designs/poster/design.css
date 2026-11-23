@@ -1,0 +1,1129 @@
+/* The "poster" design. Every rule is scoped to :root[data-design="poster"].
+ *
+ * Swiss and international typographic posters: warm poster stock, black
+ * ink, flat saturated colour fields and one grotesque (Archivo) set huge
+ * and narrow. Each collection's hue becomes a whole block of colour: on the
+ * home the collections are tiles on a strict grid, their names set huge and
+ * cropped by the tile's bottom edge, their latest titles in tight type.
+ *
+ * Colour: the blocks share one OKLCH lightness, so black type reads at AA on
+ * every hue (about 7:1). Signal red marks actions and the current choice;
+ * ultramarine is the focus ring, visible on the paper and on every block.
+ *
+ * Motion: only transform and opacity move, so the compositor runs it
+ * (clip-path animations are not composited in Chromium 150: its trace marks
+ * them "unsupported CSS property"), and every animation ends (no loops, no scroll-driven reveals left running), so the page holds
+ * no animation once it settles. The home's entrance is one sequence: the
+ * header's rule draws, the headline rises out of its slot, the colour blocks
+ * are uncovered left to right, then their names rise and their titles slide in.
+ * Hover inverts a block: black wipes up through it and its type turns its
+ * colour.
+ */
+
+/* Tokens */
+
+:root[data-design="poster"] {
+  --paper: #f1ede4;
+  --surface: #f9f7f2;
+  --ink: #14130f;
+  --ink-soft: #57534a;
+  --rule: #cfc9bc;
+  --accent: #b92a16;
+  --accent-ink: #ffffff;
+  --ok: #1f6b45;
+  --warn: #7a5200;
+  --bad: #a3271f;
+  --focus: #1d3bd1;
+
+  /* Type on a colour block, in both schemes. */
+  --on-block: #14130f;
+  /* The weight of the poster's structural rules. */
+  --bar: 4px;
+
+  --font-ui: var(--font-poster), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-poster), "Helvetica Neue", Arial, sans-serif;
+
+  --radius: 0px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-wipe: cubic-bezier(0.7, 0, 0.15, 1);
+
+  --masthead-bg: var(--paper);
+  --glass-rule: var(--ink);
+  --search-fill: var(--surface);
+
+  scrollbar-color: var(--ink-soft) var(--paper);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-design="poster"] {
+    --paper: #191814;
+    --surface: #22201b;
+    --ink: #f0ece2;
+    --ink-soft: #b6b0a3;
+    --rule: #3d3a32;
+    --accent: #ff6a4d;
+    --accent-ink: #191814;
+    --ok: #7cc4a0;
+    --warn: #e2b562;
+    --bad: #f0928b;
+    --focus: #94a8ff;
+    color-scheme: dark;
+  }
+}
+
+/* A collection's colour block. Declared where --hue is set (hueStyle), so
+   each element resolves its own hue. The hue is the app's HSL angle turned
+   roughly onto the OKLCH wheel. */
+:root[data-design="poster"] :is(
+    .folder,
+    .entry-collection,
+    .recent-collection,
+    .collection-hero,
+    .collection-hop a,
+    .collection-chip,
+    .header-search-chip
+  ) {
+  --block: oklch(0.72 0.16 calc(var(--hue, 210) + 25));
+}
+
+/* Frame */
+
+:root[data-design="poster"] body {
+  background: var(--paper);
+  font-family: var(--font-ui);
+  font-stretch: 100%;
+}
+
+/* No aurora and no grain: the poster is flat stock. */
+:root[data-design="poster"] .backdrop,
+:root[data-design="poster"] body::before {
+  display: none;
+}
+
+:root[data-design="poster"] ::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+:root[data-design="poster"] :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+:root[data-design="poster"] :is(input, textarea) {
+  caret-color: var(--accent);
+}
+
+:root[data-design="poster"] a:hover {
+  color: var(--accent);
+}
+
+:root[data-design="poster"] :is(h1, h2, h3) {
+  font-family: var(--font-display);
+}
+
+/* Big type is allowed past the page's edge; the page clips it without
+   becoming a scroll container, so sticky columns keep working. */
+:root[data-design="poster"] .page {
+  overflow-x: clip;
+}
+
+/* Header: flat stock over a heavy black rule that draws in. */
+:root[data-design="poster"] .masthead {
+  border-bottom: 0;
+  background: var(--paper);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-design="poster"] .masthead::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--bar);
+  background: var(--ink);
+  transform-origin: 0 50%;
+  animation: poster-bar 600ms var(--ease-wipe) backwards;
+}
+
+:root[data-design="poster"] .wordmark {
+  padding: 0.05rem 0.5rem 0.1rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 850;
+  font-stretch: 72%;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+:root[data-design="poster"] .wordmark:hover {
+  color: var(--accent-ink);
+}
+
+:root[data-design="poster"] .nav a {
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 0.3em;
+}
+
+:root[data-design="poster"] .nav a:hover,
+:root[data-design="poster"] .nav a[aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline 3px;
+}
+
+:root[data-design="poster"] .nav-icon {
+  opacity: 1;
+}
+
+:root[data-design="poster"] .header-search {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  transition: none;
+}
+
+:root[data-design="poster"] .header-search:focus-within {
+  border-color: var(--focus);
+  box-shadow: none;
+  outline: 1px solid var(--focus);
+}
+
+:root[data-design="poster"] .header-search-icon {
+  stroke: var(--ink);
+}
+
+:root[data-design="poster"] .header-search-key {
+  border-color: var(--ink-soft);
+  border-radius: 0;
+  font-family: var(--font-ui);
+}
+
+:root[data-design="poster"] .header-search-chip {
+  border-radius: 0;
+  background: var(--block);
+  color: var(--on-block);
+}
+
+@media (max-width: 760px) {
+  /* globals.css lets the header scroll away on a phone; relative keeps it
+     scrolling away and still holds the black rule. */
+  :root[data-design="poster"] .masthead {
+    position: relative;
+  }
+
+  :root[data-design="poster"] .nav a {
+    border-radius: 0;
+    font-weight: 600;
+  }
+
+  :root[data-design="poster"] .nav a[aria-current="page"] {
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+  }
+}
+
+/* Type */
+
+:root[data-design="poster"] .page-title,
+:root[data-design="poster"] .article-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 1.4rem + 4.6vw, 5.75rem);
+  font-weight: 850;
+  font-stretch: 70%;
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+:root[data-design="poster"] .lede {
+  color: var(--ink);
+  font-size: 1.125rem;
+}
+
+:root[data-design="poster"] .fine-print a {
+  font-weight: 600;
+}
+
+/* Controls: square, black-edged, red when they act. */
+
+:root[data-design="poster"] .button {
+  border-width: 2px;
+  border-radius: 0;
+  font-weight: 700;
+}
+
+:root[data-design="poster"] .button:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  filter: none;
+}
+
+:root[data-design="poster"] .button-quiet {
+  border-color: var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+:root[data-design="poster"] .button-danger {
+  border-color: var(--bad);
+  background: transparent;
+  color: var(--bad);
+}
+
+:root[data-design="poster"] .button-danger:hover:not([disabled]) {
+  border-color: var(--bad);
+  background: var(--bad);
+  color: var(--paper);
+}
+
+:root[data-design="poster"] .button[disabled]:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:root[data-design="poster"] :is(.input, .select, .tag-input) {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+
+:root[data-design="poster"] :is(.input, .select):focus-visible {
+  border-color: var(--focus);
+}
+
+:root[data-design="poster"] .field-label {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+:root[data-design="poster"] .sort-links {
+  gap: 0;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+}
+
+:root[data-design="poster"] .sort-links a {
+  border-radius: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+:root[data-design="poster"] .sort-links a:hover {
+  text-decoration: underline 2px;
+}
+
+:root[data-design="poster"] .sort-links a[aria-current="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+:root[data-design="poster"] .tag {
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  font-weight: 500;
+}
+
+:root[data-design="poster"] a.tag:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+:root[data-design="poster"] a.tag:hover :is(.tag-icon, .tag-count) {
+  color: var(--paper);
+}
+
+:root[data-design="poster"] .tag-icon {
+  color: var(--ink);
+}
+
+:root[data-design="poster"] .tag-count {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+/* Placeholders while a page loads: flat, without the shimmer loop. */
+:root[data-design="poster"] .skeleton {
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  animation: none;
+}
+
+/* The scroll reveal of the other designs leaves animations running and
+   parts half transparent: the poster stages its own entrances instead. */
+:root[data-design="poster"] :is(.entry, .recent-item, .tag-cloud li, .collection-row, .prose > *) {
+  animation: none;
+}
+
+/* The page settles in as one sequence on the home (below); elsewhere only
+   its title rises out of its slot. */
+:root[data-design="poster"] .page {
+  animation: none;
+}
+
+:root[data-design="poster"] :is(.page-head .page-title, .article-title) {
+  animation: poster-lift 600ms var(--ease-out) 60ms backwards;
+}
+
+/* Front page */
+
+:root[data-design="poster"] .browse-section {
+  margin-top: 4rem;
+}
+
+:root[data-design="poster"] .browse-section:first-of-type {
+  margin-top: 0.5rem;
+}
+
+:root[data-design="poster"] .browse-head {
+  align-items: last baseline;
+  /* The slot the headline rises out of: the head clips at its own edge, plus
+     a margin in the headline's size for its ascenders and descenders. */
+  overflow: clip;
+  overflow-clip-margin: 0.14em;
+  font-size: clamp(3rem, 1rem + 7vw, 7.5rem);
+  margin-bottom: 1.25rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+:root[data-design="poster"] .browse-head h2 {
+  margin-left: -0.04em;
+  font-size: 1em;
+  font-weight: 850;
+  font-stretch: 68%;
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  animation: poster-up 700ms var(--ease-out) 80ms backwards;
+}
+
+:root[data-design="poster"] .browse-head a {
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.25em;
+}
+
+/* The collections: colour blocks on a four-column grid, the first one a
+   double square. */
+:root[data-design="poster"] .shelf-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 0.75rem;
+}
+
+:root[data-design="poster"] .folder {
+  --sheets-h: 4.7rem;
+  --mark: min(36cqi, 10rem);
+  container-type: inline-size;
+  display: grid;
+  height: auto;
+  overflow: hidden;
+  background: var(--block);
+  color: var(--on-block);
+  transform: none;
+  transition: color 0s linear 120ms;
+  animation: none;
+}
+
+:root[data-design="poster"] .folder:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+  --mark: min(48cqi, 17rem);
+}
+
+:root[data-design="poster"] .folder:is(:hover, :focus-within) {
+  transform: none;
+  color: var(--block);
+}
+
+:root[data-design="poster"] .folder:has(.folder-front:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* The blocks are uncovered left to right: a sheet of the paper slides off
+   each one, so the reveal moves only a transform. At rest the sheet waits
+   outside the block, which clips it. */
+:root[data-design="poster"] :is(.folder, .collection-hero)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--paper);
+  pointer-events: none;
+  transform: translateX(101%);
+  animation: poster-uncover 600ms var(--ease-wipe) backwards;
+}
+
+:root[data-design="poster"] .folder::after {
+  animation-delay: calc(180ms + min(var(--i, 0), 8) * 55ms);
+}
+
+:root[data-design="poster"] :is(.folder-dust, .folder-glow, .folder-icon) {
+  display: none;
+}
+
+/* Black that slides up through the block on hover. */
+:root[data-design="poster"] .folder-back {
+  inset: 0;
+  z-index: 0;
+  border-radius: 0;
+  background: var(--on-block);
+  transform: translateY(101%);
+  transition: transform 260ms var(--ease-wipe);
+  animation: none;
+}
+
+:root[data-design="poster"] .folder-back::before {
+  display: none;
+}
+
+:root[data-design="poster"] .folder:is(:hover, :focus-within) .folder-back {
+  transform: none;
+}
+
+:root[data-design="poster"] .folder-front {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  min-height: 14rem;
+  overflow: visible;
+  padding: calc(var(--sheets-h) + 1.6rem) 1rem 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  transform: none;
+  transition: none;
+  animation: none;
+}
+
+:root[data-design="poster"] .folder-front:hover {
+  color: inherit;
+}
+
+:root[data-design="poster"] .folder-front:focus-visible {
+  outline: none;
+}
+
+:root[data-design="poster"] .folder:is(:hover, :focus-within) .folder-front {
+  transform: none;
+}
+
+/* The name, huge and narrow, its descenders cut by the block's edge. */
+:root[data-design="poster"] .folder-title {
+  display: block;
+  margin-bottom: -0.1em;
+  font-family: var(--font-display);
+  font-size: 14.5cqi;
+  font-weight: 850;
+  font-stretch: 64%;
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  transition: transform 420ms var(--ease-out);
+  animation: poster-up 650ms var(--ease-out) backwards;
+  animation-delay: calc(420ms + min(var(--i, 0), 8) * 55ms);
+}
+
+:root[data-design="poster"] .folder:first-child .folder-title {
+  font-size: 20cqi;
+}
+
+:root[data-design="poster"] .folder:is(:hover, :focus-within) .folder-title {
+  transform: translateY(-0.16em);
+}
+
+:root[data-design="poster"] .folder-count {
+  order: -1;
+  opacity: 1;
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  animation: poster-in 500ms var(--ease-out) backwards;
+  animation-delay: calc(520ms + min(var(--i, 0), 8) * 55ms);
+}
+
+/* The collection's icon, large, in a deeper tone of its block, cut by the
+   top right corner. */
+:root[data-design="poster"] .folder-mark {
+  top: -0.9rem;
+  right: -0.9rem;
+  bottom: auto;
+  width: var(--mark);
+  height: var(--mark);
+  opacity: 1;
+  color: color-mix(in oklch, var(--block), var(--on-block) 32%);
+  transition: transform 500ms var(--ease-out),
+    color 0s linear 120ms;
+  animation: poster-turn 750ms var(--ease-out) backwards;
+  animation-delay: calc(380ms + min(var(--i, 0), 8) * 55ms);
+}
+
+:root[data-design="poster"] .folder:is(:hover, :focus-within) .folder-mark {
+  color: color-mix(in oklch, var(--block), var(--on-block) 45%);
+  transform: rotate(-90deg) scale(1.12);
+}
+
+/* Its latest titles: a tight list at the top of the block. */
+:root[data-design="poster"] .folder-sheets {
+  inset: 1rem calc(var(--mark) - 0.2rem) auto 1rem;
+  z-index: 2;
+  height: auto;
+  animation: none;
+  max-height: var(--sheets-h);
+  overflow: hidden;
+}
+
+:root[data-design="poster"] .folder-sheets li {
+  position: static;
+  inset: auto;
+  border-top: 1.5px solid currentColor;
+  animation: poster-in 450ms var(--ease-out) backwards;
+  animation-delay: calc(560ms + min(var(--i, 0), 8) * 55ms + var(--j, 0) * 60ms);
+}
+
+:root[data-design="poster"] .folder-sheet {
+  height: auto;
+  padding: 0.22rem 0 0.28rem;
+  overflow: hidden;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-stretch: 88%;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: none;
+  transition: none;
+}
+
+:root[data-design="poster"] .folder-sheet:hover {
+  color: inherit;
+  text-decoration: underline 2px;
+}
+
+:root[data-design="poster"] .folder-sheet:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+:root[data-design="poster"] .folder:is(:hover, :focus-within) .folder-sheet {
+  transform: none;
+}
+
+:root[data-design="poster"] .shelf-card-empty {
+  border: var(--bar) solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Recently added: a three-column typographic list on black rules. */
+:root[data-design="poster"] .recent-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1.75rem 1.5rem;
+}
+
+:root[data-design="poster"] .recent-item {
+  gap: 0.35rem;
+  padding-top: 0.6rem;
+  border-top: var(--bar) solid var(--ink);
+}
+
+:root[data-design="poster"] .recent-source {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+:root[data-design="poster"] .recent-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 750;
+  font-stretch: 82%;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+:root[data-design="poster"] .recent-title:hover {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.15em;
+}
+
+:root[data-design="poster"] .recent-collection {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+:root[data-design="poster"] :is(.recent-collection, .collection-hop a)::before {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0;
+  background: var(--block);
+  vertical-align: -0.05em;
+}
+
+/* The home's lower sections enter after the blocks. */
+:root[data-design="poster"] :is(.recent-item, .tag-cloud li) {
+  animation: poster-in 450ms var(--ease-out) backwards;
+  animation-delay: calc(700ms + min(sibling-index(), 12) * 40ms);
+}
+
+/* Library */
+
+:root[data-design="poster"] .shelf {
+  border-top: var(--bar) solid var(--ink);
+}
+
+:root[data-design="poster"] .entry {
+  border-bottom: 1.5px solid var(--ink);
+}
+
+:root[data-design="poster"] .entry-body {
+  gap: 0.5rem;
+  padding-block: 1rem 1.1rem;
+  animation: poster-in 450ms var(--ease-out) backwards;
+  animation-delay: calc(min(sibling-index(), 12) * 35ms);
+}
+
+:root[data-design="poster"] .entry-title {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 750;
+  font-stretch: 80%;
+  line-height: 1.05;
+  letter-spacing: -0.012em;
+  transition: transform 220ms var(--ease-out);
+}
+
+:root[data-design="poster"] .entry-title:hover {
+  color: var(--accent);
+  text-decoration: none;
+  transform: translateX(0.5rem);
+}
+
+:root[data-design="poster"] .entry-untitled {
+  color: var(--ink-soft);
+}
+
+:root[data-design="poster"] .entry-facts {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+:root[data-design="poster"] .entry-collection {
+  padding: 0.1rem 0.5rem 0.1rem 0.4rem;
+  border-radius: 0;
+  background: var(--block);
+  color: var(--on-block);
+  font-weight: 700;
+}
+
+:root[data-design="poster"] .entry-collection:hover {
+  background: var(--on-block);
+  color: var(--block);
+}
+
+:root[data-design="poster"] .side-panel h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-stretch: 75%;
+}
+
+:root[data-design="poster"] .side-panel-head {
+  padding-bottom: 0.35rem;
+  border-bottom: var(--bar) solid var(--ink);
+}
+
+:root[data-design="poster"] .side-panel li a {
+  border-radius: 0;
+}
+
+:root[data-design="poster"] .side-panel li a:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+:root[data-design="poster"] .side-panel li a[aria-current="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:root[data-design="poster"] :is(.side-panel-icon, .side-panel-count) {
+  opacity: 1;
+}
+
+/* An open collection: a full block of its colour with its name set huge. */
+:root[data-design="poster"] .collection-hero {
+  margin-bottom: 2rem;
+  padding: 1rem 1.25rem 0;
+  overflow: hidden;
+  border-bottom: 0;
+  background: var(--block);
+  color: var(--on-block);
+  position: relative;
+}
+
+:root[data-design="poster"] .collection-hero :is(a, .fine-print) {
+  color: inherit;
+}
+
+:root[data-design="poster"] .collection-hero .page-title {
+  margin: 0.5rem 0 -0.12em;
+  animation: poster-up 650ms var(--ease-out) 260ms backwards;
+}
+
+:root[data-design="poster"] .collection-hero-count {
+  color: inherit;
+  margin-top: 0.6rem;
+  font-weight: 700;
+}
+
+:root[data-design="poster"] .collection-hop {
+  padding-bottom: 1rem;
+}
+
+:root[data-design="poster"] .collection-hop a {
+  border: 1.5px solid var(--on-block);
+  border-radius: 0;
+  background: #f9f7f2;
+  color: var(--on-block);
+  font-weight: 600;
+}
+
+:root[data-design="poster"] .collection-hop a:hover {
+  border-color: var(--on-block);
+  background: var(--on-block);
+  color: #f9f7f2;
+}
+
+:root[data-design="poster"] .collection-hop .tag-count {
+  color: inherit;
+}
+
+:root[data-design="poster"] .collection-hop a::before {
+  outline: 1px solid var(--on-block);
+}
+
+/* Article: a poster headline over a quiet text column. */
+:root[data-design="poster"] .article-main > .fine-print {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: var(--bar) solid var(--ink);
+}
+
+:root[data-design="poster"] .article-title {
+  margin-left: -0.03em;
+  font-size: clamp(2.5rem, 1.3rem + 3.8vw, 5rem);
+}
+
+:root[data-design="poster"] .article-link {
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+}
+
+:root[data-design="poster"] .reading {
+  border-top: var(--bar) solid var(--ink);
+}
+
+:root[data-design="poster"] .prose {
+  font-family: var(--font-read);
+  font-size: 1.125rem;
+  line-height: 1.72;
+}
+
+:root[data-design="poster"] .prose :is(h2, h3, h4, h5, h6) {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+:root[data-design="poster"] .prose h2 {
+  font-size: 2rem;
+}
+
+:root[data-design="poster"] .prose a {
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+:root[data-design="poster"] .prose blockquote {
+  border-left: 0;
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-style: italic;
+}
+
+:root[data-design="poster"] .prose pre {
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+:root[data-design="poster"] .reading-progress {
+  height: 5px;
+}
+
+:root[data-design="poster"] .reading-progress-bar {
+  background: var(--accent);
+  opacity: 1;
+}
+
+:root[data-design="poster"] .toc-title {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+:root[data-design="poster"] .toc-list {
+  border-left: 2px solid var(--ink);
+}
+
+:root[data-design="poster"] .toc-list a {
+  margin-left: -2px;
+  border-left-width: 4px;
+}
+
+:root[data-design="poster"] .toc-list a[aria-current="location"] {
+  border-left-color: var(--accent);
+}
+
+:root[data-design="poster"] .facts {
+  padding: 0.75rem 0 0;
+  border: 0;
+  border-top: var(--bar) solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+}
+
+:root[data-design="poster"] .facts dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+:root[data-design="poster"] :is(.saved-texts, .editor-panel) {
+  border-radius: 0;
+}
+
+:root[data-design="poster"] .saved-texts {
+  border: 0;
+  border-top: var(--bar) solid var(--ink);
+  background: transparent;
+  padding-inline: 0;
+}
+
+/* Collections and Add articles */
+
+:root[data-design="poster"] .collection-list {
+  border-top: var(--bar) solid var(--ink);
+}
+
+:root[data-design="poster"] .collection-row {
+  border-bottom: 1.5px solid var(--ink);
+}
+
+:root[data-design="poster"] .collection-name {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 750;
+  font-stretch: 80%;
+  line-height: 1.1;
+}
+
+:root[data-design="poster"] .collection-chip {
+  border-radius: 0;
+  background: var(--block);
+  color: var(--on-block);
+  box-shadow: none;
+  transition: none;
+}
+
+:root[data-design="poster"] .icon-button {
+  border-radius: 0;
+}
+
+:root[data-design="poster"] :is(.add-section h2, .saved-texts h2) {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-stretch: 78%;
+}
+
+:root[data-design="poster"] .file-picker-zone,
+:root[data-design="poster"] .dropzone {
+  border-radius: 0;
+}
+
+:root[data-design="poster"] .page-head {
+  gap: 1rem;
+}
+
+/* Square every pill and badge, as the rest of the poster. */
+:root[data-design="poster"] :is(.filter-tabs button, .editor-hint, .suggestion, .badge, .bell-button, .design-menu > button) {
+  border-radius: 0;
+}
+
+:root[data-design="poster"] .file-picker-zone {
+  border: 2px dashed var(--ink);
+  background: transparent;
+  transition: none;
+}
+
+:root[data-design="poster"] .file-picker-zone:hover,
+:root[data-design="poster"] .file-picker-zone[data-over] {
+  border-style: solid;
+  border-color: var(--ink);
+  box-shadow: none;
+  transform: none;
+}
+
+:root[data-design="poster"] .file-picker-zone[data-chosen] {
+  border-color: var(--ok);
+}
+
+:root[data-design="poster"] .file-picker-icon,
+:root[data-design="poster"] .file-picker-zone[data-chosen] .file-picker-icon {
+  border-radius: 0;
+  background: var(--accent);
+  box-shadow: none;
+}
+
+:root[data-design="poster"] .file-picker-zone[data-chosen] .file-picker-icon {
+  background: var(--ok);
+  color: var(--paper);
+}
+
+/* Header menus */
+
+:root[data-design="poster"] :is(.bell-panel, .design-panel, .header-search-menu) {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-design="poster"] .design-option {
+  border-radius: 0;
+}
+
+:root[data-design="poster"] .design-option:hover,
+:root[data-design="poster"] .design-option:has(input:checked) {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  :root[data-design="poster"] .shelf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :root[data-design="poster"] .folder:first-child {
+    grid-row: span 1;
+  }
+
+  :root[data-design="poster"] .folder:first-child .folder-title {
+    font-size: 12cqi;
+  }
+}
+
+@media (max-width: 560px) {
+  :root[data-design="poster"] .shelf-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  :root[data-design="poster"] .folder:first-child {
+    grid-column: auto;
+  }
+
+  :root[data-design="poster"] .folder-front {
+    min-height: 11.5rem;
+  }
+
+  :root[data-design="poster"] .folder-title,
+  :root[data-design="poster"] .folder:first-child .folder-title {
+    font-size: 13cqi;
+  }
+
+  :root[data-design="poster"] .browse-section {
+    margin-top: 3rem;
+  }
+
+  :root[data-design="poster"] .entry-title {
+    font-size: 1.3rem;
+  }
+}
+
+/* Entrances. All fill backwards, so each element is its own resting style
+   once its animation ends (and under reduced motion, where globals.css
+   turns every animation off). */
+
+/* Held until the first frame is on screen (layout.tsx), like the folders
+   of the current design, so none of it plays unseen. */
+@media (scripting: enabled) {
+  :root[data-design="poster"]:not([data-painted]) :is(.page, .page *),
+  :root[data-design="poster"]:not([data-painted]) .masthead::after,
+  :root[data-design="poster"]:not([data-painted]) :is(.folder, .collection-hero)::after {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes poster-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes poster-lift {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+  }
+}
+
+/* Up from below a parent that clips it (a block, or the headline's slot). */
+@keyframes poster-up {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes poster-uncover {
+  from {
+    transform: none;
+  }
+}
+
+@keyframes poster-in {
+  from {
+    opacity: 0;
+    transform: translateX(-0.75rem);
+  }
+}
+
+@keyframes poster-turn {
+  from {
+    transform: rotate(-90deg) scale(0.5);
+  }
+}

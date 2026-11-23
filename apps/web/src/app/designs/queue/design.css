@@ -1,14 +1,10 @@
-/* The reading queue designs. Three designs share this structure
-   (data-layout="queue", see config/design.ts):
-   - "queue": warm paper and ink, one oxblood pencil, no halos;
-   - "queue-own": the app's own colors, flat, without halos;
-   - "queue-glow": the app's own colors with its halos and glass header.
+/* The reading queue design ("queue", data-layout="queue"): what waits to be
+   read opens the home; collections and tags come second. Warm paper and ink,
+   one oxblood pencil, no halos. Literata sets what people read, Schibsted
+   Grotesk what they operate. The structure rules are scoped to the layout,
+   the palette to the design. */
 
-   What waits to be read opens the home; collections and tags come second.
-   Literata sets what people read, Schibsted Grotesk what they operate. */
-
-/* Shared by all three. The two tokens the app's palette lacks are mixed from
-   its own colors; the paper palette below sets them outright. */
+/* Structure. */
 :root[data-layout="queue"] {
   --rule-strong: color-mix(in srgb, var(--rule) 70%, var(--ink));
   --accent-wash: color-mix(in srgb, var(--accent) 8%, transparent);
@@ -23,7 +19,7 @@
   color: var(--ink);
 }
 
-/* The paper palette, for "queue" only. */
+/* The paper palette. */
 :root[data-design="queue"] {
   --paper: #f5f1e8;
   --surface: #fbf9f4;
@@ -60,20 +56,20 @@
   }
 }
 
-/* Flat: no halos, and the header is a printed band on the paper, not frosted
-   glass. "queue-glow" keeps the app's halos and glass. */
-:root[data-layout="queue"]:not([data-design="queue-glow"]) {
+/* No halos, and the header is a printed band on the paper, not frosted
+   glass. */
+:root[data-layout="queue"] {
   --masthead-bg: var(--paper);
   --glass: var(--surface);
   --glass-rule: var(--rule);
   --search-fill: var(--surface);
 }
 
-:root[data-layout="queue"]:not([data-design="queue-glow"]) :is(.backdrop, .folder-dust, .folder-glow) {
+:root[data-layout="queue"] :is(.backdrop, .folder-dust, .folder-glow) {
   display: none;
 }
 
-:root[data-layout="queue"]:not([data-design="queue-glow"]) .masthead {
+:root[data-layout="queue"] .masthead {
   background: var(--paper);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;

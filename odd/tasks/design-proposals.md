@@ -14,6 +14,7 @@ Delivery strategy: `ask-on-risk`. Test runner: `npx tsc --noEmit`, `make lint`, 
 - **S4** The swipe delete stays as it is (L2: "en principio déjalo así").
 - **S5** (L5) "me puedes hacen en otro puerto la mejora sobre mi version actual?": the reading queue structure with the app's current colors. The user left gradients to us (L6), so two designs: flat ("queue-own") and with the app's halos ("queue-glow").
 - **S7** (L8) "el compact quitalo, y el selector cambialo por algo más moderno, o en un sitio donde pegue mas. podrias aparte dieñar alguna anternativa mas? podiras merar la animacion que ya existe en otra version tambien?": Compact removed; the picker is a menu in the header; a new "focus" design; a "motion" design, the current one with reworked animations.
+- **S8** (L10) Remove editorial and focus; two new designs to compare (shelf, poster); the motion design with more impact and more efficiency; the reading queue only on paper ("read queu deja solo el de paper dejare el glow solo dispoinble en la mía").
 - **S6** (L5) "seria posible tener alguna version mas y tener la posibilidad de cambiar de layaout en caliente?": a picker on every page switches the design in place, kept per browser in the `rv-design` cookie; it replaces the per-port builds of S3. "Current" stays the default.
 
 ## Tasks
@@ -24,6 +25,7 @@ Delivery strategy: `ask-on-risk`. Test runner: `npx tsc --noEmit`, `make lint`, 
 - [x] T4 (S2 compact) The compact design. Route: delegated, same reason.
 - [x] T5 (S2, S3) Seam check: all three builds, the current build unchanged, README section, commit. Route: inline.
 - [x] T7 (S7) Compact removed; the picker moved to a header menu next to the bell; "focus" and "motion" designs. Route: picker inline; focus and motion delegated (Writer trigger (a): two independent CSS-only units, disjoint surfaces).
+- [x] T8 (S8) Editorial, focus, queue-own and queue-glow removed; shelf and poster designs; motion reworked. Route: three CSS-only units delegated in parallel (Writer trigger (a)).
 - [x] T6 (S5, S6) Runtime design switch (cookie, layout attributes, context, picker), queue CSS split into structure and paper palette, the two own-color variants, per-port builds removed. Route: inline.
 
 ## Log
@@ -37,3 +39,5 @@ Delivery strategy: `ask-on-risk`. Test runner: `npx tsc --noEmit`, `make lint`, 
 - L7: T6 checked in headless Brave on :3001: each of the 6 designs renders from the cookie at 1280 and 390 px with no horizontal scroll; the picker switches current -> queue-own -> compact -> current on the same page (no reload) and sets the cookie. The branch was rebased onto `feat/tag-autocomplete`.
 - L8 (2026-11-23, user): "el compact quitalo, y el selector cambialo por algo más moderno, o en un sitio donde pegue mas. podrias aparte dieñar alguna anternativa mas? podiras merar la animacion que ya existe en otra version tambien?"
 - L9: T7 checked on :3001 in headless Brave: the 7 designs render from the cookie at 1280 and 390 px with no horizontal scroll, and the menu sits on the header's first line in each. The menu switched current -> queue-own on the same page. The search field's flex basis went from 18rem to 15rem so the menu fits on the line. Focus's interface face draws a slashed zero in dates.
+- L10 (2026-11-23, user): "editorial y focus quitalos, y diseña otros dos para comparar, mi esfectos me gustaban, los nuevos no estan mal pero puede ser mas imapctamtnes y eficientes a la vez? me gusta el impacto del mio por ejemplom, busco algo asi / read queu deja solo el de paper dejare el glow solo dispoinble en la mía"
+- L11: T8 checked on :3001: the 5 designs (current, motion, queue, shelf, poster) render at 1280 and 390 px with no horizontal scroll and the menu on the header's first line. Motion measured 3-5x less GPU work than Current in a headless trace (the aurora's blur replaced by gradients); shelf and poster leave no running animation once a page settles.

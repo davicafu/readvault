@@ -5,11 +5,9 @@
 export const designs = [
   { id: "current", label: "Current", note: "Collections first, with glow", layout: "current" },
   { id: "motion", label: "Current, new motion", note: "The same, with reworked animations", layout: "current" },
-  { id: "queue-own", label: "Reading queue", note: "Unread first, current colors, flat", layout: "queue" },
-  { id: "queue-glow", label: "Reading queue with glow", note: "Unread first, current colors and glow", layout: "queue" },
-  { id: "queue", label: "Reading queue on paper", note: "Unread first, warm paper and ink", layout: "queue" },
-  { id: "focus", label: "Focus", note: "Unread first, one calm column", layout: "queue" },
-  { id: "editorial", label: "Editorial", note: "A magazine contents page", layout: "editorial" },
+  { id: "queue", label: "Reading queue", note: "Unread first, warm paper and ink", layout: "queue" },
+  { id: "shelf", label: "Shelf", note: "Collections as books on a shelf", layout: "current" },
+  { id: "poster", label: "Poster", note: "Bold type and blocks of color", layout: "current" },
 ] as const;
 
 export type Design = (typeof designs)[number]["id"];
