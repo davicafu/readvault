@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 
-import { design } from "@/config/design";
 import { readJSON, type Article } from "@/lib/api";
 import { ActionIcon } from "../ActionIcon";
 import { RowActions } from "../designs/compact/RowActions";
+import { useDesign } from "../DesignContext";
 
 // The width of an action button once the entry is swiped open.
 const ACTION = 96;
@@ -40,6 +40,7 @@ export function SwipeActions({
   children: ReactNode;
 }) {
   const router = useRouter();
+  const design = useDesign();
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
   // The swipe has gone far enough that letting go runs the action.

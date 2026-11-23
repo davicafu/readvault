@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
 
-import { design } from "@/config/design";
 import { hostname, type Article, type Collection, type TagCount } from "@/lib/api";
 
 import { CollectionIcon, hueStyle } from "./CollectionIcon";
@@ -25,10 +24,10 @@ export function BrowseHome({
   shelves: CollectionShelf[] | null;
   recent: Article[];
   tags: TagCount[];
-  // The unread articles, given only to the "queue" design.
+  // The unread articles, given only to the queue designs.
   queue?: UnreadQueue;
 }) {
-  if (design === "queue" && queue) {
+  if (queue) {
     return <QueueHome queue={queue} shelves={shelves} recent={recent} tags={tags} />;
   }
   return (

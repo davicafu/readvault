@@ -9,7 +9,7 @@ import {
   type Sort,
   type TagCount,
 } from "@/lib/api";
-import { design } from "@/config/design";
+import { getDesign } from "@/lib/design-server";
 import { formatDate } from "@/lib/format";
 import { apiGet } from "@/lib/server-api";
 
@@ -101,6 +101,7 @@ function libraryHref(f: Filters, overrides: Partial<Filters> = {}): string {
 // text, sort and cursor. Without filters it lists every article.
 export default async function ArticlesPage({ searchParams }: { searchParams: SearchParams }) {
   const filters = readFilters(await searchParams);
+  const compact = (await getDesign()) === "compact";
   const filtered =
     filters.q !== "" || filters.tags.length > 0 || filters.collection !== "" || filters.text !== "" || filters.read !== "";
   const cleared: Filters = { ...filters, q: "", tags: [], collection: "", text: "", read: "" };
@@ -144,8 +145,8 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Sea
       )}
       <div className="list-controls">
         <ReadLinks filters={filters} />
-        <SortLinks filters={filters} />
-        {design === "compact" ? (
+        <SortLinks filters={filters} compact={compact} />
+        {compact ? (
           <p className="cv-keys">
             <kbd>/</kbd> Search
           </p>
@@ -212,12 +213,12 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Sea
 }
 
 // SortLinks orders the list; the search box is in the page header.
-function SortLinks({ filters }: { filters: Filters }) {
+function SortLinks({ filters, compact }: { filters: Filters; compact: boolean }) {
   return (
     <nav className="sort-links" aria-label="Order">
-      {design === "compact" ? <span className="cv-control-label" aria-hidden="true">Sort</span> : null}
+      {compact ? <span className="cv-control-label" aria-hidden="true">Sort</span> : null}
       {(Object.entries(sortLabels) as [Sort, string][]).map(([value, label]) =>
-        design === "compact" ? (
+        compact ? (
           <Link
             key={value}
             href={libraryHref(filters, { sort: value })}

@@ -4,20 +4,26 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
 import { brand } from "@/config/brand";
-import { design } from "@/config/design";
+import { layoutOf } from "@/config/design";
+import { getDesign } from "@/lib/design-server";
 import { fontClasses as compactFonts } from "./designs/compact/fonts";
 import { fontClasses as editorialFonts } from "./designs/editorial/fonts";
 import { fontClasses as queueFonts } from "./designs/queue/fonts";
+import { DesignPicker } from "./DesignPicker";
+import { DesignProvider } from "./DesignContext";
 import { NavIcon } from "./NavIcon";
 import { Notifications } from "./Notifications";
 import { HeaderSearch } from "./HeaderSearch";
 import "./globals.css";
-// Each proposal's rules apply only under its data-design (see design.ts).
+// Each proposal's rules apply only under its data-design or data-layout (see
+// config/design.ts).
 import "./designs/queue/design.css";
 import "./designs/editorial/design.css";
 import "./designs/compact/design.css";
 
-const designFonts = { current: "", queue: queueFonts, editorial: editorialFonts, compact: compactFonts }[design];
+// The proposals' fonts are not preloaded, so a browser downloads them only
+// for the design it shows.
+const designFonts = [queueFonts, editorialFonts, compactFonts].filter(Boolean).join(" ");
 
 const literata = Literata({ subsets: ["latin", "latin-ext"], variable: "--font-literata", display: "swap" });
 const schibsted = Schibsted_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-schibsted", display: "swap" });
@@ -37,12 +43,15 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const design = await getDesign();
+  const layout = layoutOf(design);
   return (
     <html
       lang="en"
       className={`${literata.variable} ${schibsted.variable} ${designFonts}`.trim()}
       data-design={design === "current" ? undefined : design}
+      data-layout={layout === "current" ? undefined : layout}
       suppressHydrationWarning
     >
       <body>
@@ -98,7 +107,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Notifications />
           </div>
         </header>
-        <main className="page">{children}</main>
+        <DesignProvider design={design}>
+          <main className="page">{children}</main>
+          <DesignPicker />
+        </DesignProvider>
       </body>
     </html>
   );

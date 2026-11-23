@@ -1,7 +1,8 @@
 import { permanentRedirect } from "next/navigation";
 
-import { design } from "@/config/design";
+import { layoutOf } from "@/config/design";
 import { ApiError, type ArticlePage, type Collection, type TagCount } from "@/lib/api";
+import { getDesign } from "@/lib/design-server";
 import { apiGet } from "@/lib/server-api";
 
 import { BrowseHome, type CollectionShelf } from "./BrowseHome";
@@ -43,9 +44,9 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
 // explore, the latest articles and the tags. Each part is optional, so a
 // failed request hides that part only.
 async function FrontPage() {
-  // The "queue" design starts the page with the next unread articles.
+  // The queue designs start the page with the next unread articles.
   const unreadNext =
-    design === "queue"
+    layoutOf(await getDesign()) === "queue"
       ? apiGet<ArticlePage>(`/api/articles?read=false&limit=${RECENT_SIZE}`).then(
           (p) => p.items,
           () => null,

@@ -12,6 +12,8 @@ Delivery strategy: `ask-on-risk`. Test runner: `npx tsc --noEmit`, `make lint`, 
   - "Herramienta compacta": dense and fast, for sorting hundreds of links; a compact list, visible keyboard shortcuts, and per-row actions with text.
 - **S3** The current design on :3001 stays as it is. Each proposal is the same code, switched by `NEXT_PUBLIC_RV_DESIGN`, built into its own `.next-<name>` and served by `make designs` on :3002 (queue), :3003 (editorial) and :3004 (compact).
 - **S4** The swipe delete stays as it is (L2: "en principio déjalo así").
+- **S5** (L5) "me puedes hacen en otro puerto la mejora sobre mi version actual?": the reading queue structure with the app's current colors. The user left gradients to us (L6), so two designs: flat ("queue-own") and with the app's halos ("queue-glow").
+- **S6** (L5) "seria posible tener alguna version mas y tener la posibilidad de cambiar de layaout en caliente?": a picker on every page switches the design in place, kept per browser in the `rv-design` cookie; it replaces the per-port builds of S3. "Current" stays the default.
 
 ## Tasks
 
@@ -20,6 +22,7 @@ Delivery strategy: `ask-on-risk`. Test runner: `npx tsc --noEmit`, `make lint`, 
 - [x] T3 (S2 editorial) The editorial design. Route: delegated, same reason.
 - [x] T4 (S2 compact) The compact design. Route: delegated, same reason.
 - [x] T5 (S2, S3) Seam check: all three builds, the current build unchanged, README section, commit. Route: inline.
+- [x] T6 (S5, S6) Runtime design switch (cookie, layout attributes, context, picker), queue CSS split into structure and paper palette, the two own-color variants, per-port builds removed. Route: inline.
 
 ## Log
 
@@ -27,3 +30,6 @@ Delivery strategy: `ask-on-risk`. Test runner: `npx tsc --noEmit`, `make lint`, 
 - L2 (2026-11-23, user): "Hazme las tres opciones en 3 puertos diferentes para ver las diferencias". On the swipe delete: "Porque sale como más grave? En principio déjalo así".
 - L3: While the critique ran, another local server (`webserve`, from retro-games-collection) held 127.0.0.1:8080. The web app's `API_ORIGIN` points there. The user was asked to move ReadVault's API to 8081 in `.env`. Until then, proposals are checked with `API_ORIGIN=http://[::1]:8080`.
 - L4: T2-T4 built by three parallel writers. Seam check: `tsc` ok, `make lint` ok (golangci-lint not installed, skipped), the current design builds, `make designs` serves :3002 queue, :3003 editorial, :3004 compact with 151 list entries each; :3001 has no `data-design`. `next build` adds each `.next-<name>` to `tsconfig.json` include; kept so the tree stays clean after `make designs`. Known gaps: themeColor and nav `aria-current` live in layout.tsx (unchanged); the queue's unread count reads up to 10 pages because the API has no total.
+- L5 (2026-11-23, user): "de las 3 versiones elegidas la unica que me gusta es la del puerto 3002, pero los colores me gustan mas los mios (aunque la mejora sea sin degradado). me puedes hacen en otro puerto la mejora sobre mi version actual? seria posible tener alguna version mas y tener la posibilidad de cambiar de layaout en caliente?"
+- L6 (2026-11-23, user), on flat or with halos: "como consideras mejor, eso me da igual."
+- L7: T6 checked in headless Brave on :3001: each of the 6 designs renders from the cookie at 1280 and 390 px with no horizontal scroll; the picker switches current -> queue-own -> compact -> current on the same page (no reload) and sets the cookie. The branch was rebased onto `feat/tag-autocomplete`.

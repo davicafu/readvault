@@ -2902,3 +2902,29 @@ body:has(.article-with-toc) .masthead-inner {
 .add-link .fine-print {
   margin: 0;
 }
+
+/* The design picker at the foot of every page (DesignPicker.tsx). */
+.design-picker {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem var(--space) 3rem;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.design-picker select {
+  max-width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.35rem 0.5rem;
+}
+
+.design-picker select[aria-busy="true"] {
+  opacity: 0.6;
+}

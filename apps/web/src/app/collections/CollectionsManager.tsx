@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { design } from "@/config/design";
 import { ApiError, readJSON, type Collection } from "@/lib/api";
 
 import { ActionIcon } from "../ActionIcon";
 import { CollectionIcon, hueStyle } from "../CollectionIcon";
 import { CompactCollectionActions } from "../designs/compact/CollectionActions";
+import { useDesign } from "../DesignContext";
 
 function message(err: unknown): string {
   if (err instanceof ApiError) {
@@ -132,6 +132,7 @@ export function CollectionsManager({ initial }: { initial: Collection[] }) {
 
 // SavedTexts deletes the saved text of every article to free space.
 function SavedTexts() {
+  const design = useDesign();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<{ ok: boolean; text: string } | null>(null);
@@ -182,6 +183,7 @@ function CollectionRow({
   onRenamed: (c: Collection) => void;
   onDeleted: () => void;
 }) {
+  const design = useDesign();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(c.name);
   const [failure, setFailure] = useState<string | null>(null);

@@ -1,11 +1,29 @@
-/* The "queue" design proposal. Every rule is scoped to
-   :root[data-design="queue"], so the other designs never see it.
+/* The reading queue designs. Three designs share this structure
+   (data-layout="queue", see config/design.ts):
+   - "queue": warm paper and ink, one oxblood pencil, no halos;
+   - "queue-own": the app's own colors, flat, without halos;
+   - "queue-glow": the app's own colors with its halos and glass header.
 
-   A reading queue on warm paper: what waits to be read opens the home,
-   collections and tags come second. Paper and ink, one oxblood pencil for
-   actions and counts, a blue focus ring; no halos, no glass. Literata sets
-   what people read, Schibsted Grotesk what they operate. */
+   What waits to be read opens the home; collections and tags come second.
+   Literata sets what people read, Schibsted Grotesk what they operate. */
 
+/* Shared by all three. The two tokens the app's palette lacks are mixed from
+   its own colors; the paper palette below sets them outright. */
+:root[data-layout="queue"] {
+  --rule-strong: color-mix(in srgb, var(--rule) 70%, var(--ink));
+  --accent-wash: color-mix(in srgb, var(--accent) 8%, transparent);
+  --radius: 4px;
+
+  scrollbar-color: var(--rule-strong) transparent;
+  caret-color: var(--accent);
+}
+
+:root[data-layout="queue"] ::selection {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--ink);
+}
+
+/* The paper palette, for "queue" only. */
 :root[data-design="queue"] {
   --paper: #f5f1e8;
   --surface: #fbf9f4;
@@ -20,16 +38,7 @@
   --warn: #7a5200;
   --bad: #b0281c;
   --focus: #2f5ea8;
-
-  --radius: 4px;
-  --masthead-bg: var(--paper);
-  --glass: var(--surface);
-  --glass-rule: var(--rule);
-  --search-fill: var(--surface);
   --grain-opacity: 0.035;
-
-  scrollbar-color: var(--rule-strong) transparent;
-  caret-color: var(--accent);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -51,38 +60,38 @@
   }
 }
 
-:root[data-design="queue"] ::selection {
-  background: color-mix(in srgb, var(--accent) 24%, transparent);
-  color: var(--ink);
+/* Flat: no halos, and the header is a printed band on the paper, not frosted
+   glass. "queue-glow" keeps the app's halos and glass. */
+:root[data-layout="queue"]:not([data-design="queue-glow"]) {
+  --masthead-bg: var(--paper);
+  --glass: var(--surface);
+  --glass-rule: var(--rule);
+  --search-fill: var(--surface);
 }
 
-/* No halos: the paper is the page. */
-:root[data-design="queue"] .backdrop,
-:root[data-design="queue"] .folder-dust,
-:root[data-design="queue"] .folder-glow {
+:root[data-layout="queue"]:not([data-design="queue-glow"]) :is(.backdrop, .folder-dust, .folder-glow) {
   display: none;
 }
 
-/* Header: a printed band on the paper, not frosted glass. */
-:root[data-design="queue"] .masthead {
+:root[data-layout="queue"]:not([data-design="queue-glow"]) .masthead {
   background: var(--paper);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border-bottom: 1px solid var(--rule);
 }
 
-:root[data-design="queue"] .wordmark {
+:root[data-layout="queue"] .wordmark {
   font-size: 1.4rem;
   font-weight: 600;
   letter-spacing: -0.015em;
 }
 
-:root[data-design="queue"] .header-search {
+:root[data-layout="queue"] .header-search {
   border-radius: var(--radius);
   border-color: var(--rule);
 }
 
-:root[data-design="queue"] .header-search:focus-within {
+:root[data-layout="queue"] .header-search:focus-within {
   border-color: var(--ink-soft);
   box-shadow: none;
   outline: 2px solid var(--focus);
@@ -91,24 +100,24 @@
 
 /* The page you are on: ink and an oxblood rule under it. The layout's
    links carry no aria-current, so each page is told by what it renders. */
-:root[data-design="queue"] .nav a {
+:root[data-layout="queue"] .nav a {
   padding-block: 0.25rem;
   text-decoration: none;
   text-underline-offset: 0.5em;
   transition: color 150ms ease-out;
 }
 
-:root[data-design="queue"] .nav a:hover {
+:root[data-layout="queue"] .nav a:hover {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--rule-strong);
   text-decoration-thickness: 2px;
 }
 
-:root[data-design="queue"] .nav a[aria-current="page"],
-:root[data-design="queue"]:has(.library, .article, .reading) .nav a[href="/articles"],
-:root[data-design="queue"]:has(.collection-list, .collection-form) .nav a[href="/collections"],
-:root[data-design="queue"]:has(.add-section) .nav a[href="/add"] {
+:root[data-layout="queue"] .nav a[aria-current="page"],
+:root[data-layout="queue"]:has(.library, .article, .reading) .nav a[href="/articles"],
+:root[data-layout="queue"]:has(.collection-list, .collection-form) .nav a[href="/collections"],
+:root[data-layout="queue"]:has(.add-section) .nav a[href="/add"] {
   color: var(--ink);
   font-weight: 600;
   text-decoration: underline;
@@ -118,23 +127,23 @@
 
 /* Calm: lists fade in a little as they scroll, without the big rise. */
 @supports (animation-timeline: view()) {
-  :root[data-design="queue"] :is(.entry, .recent-item, .tag-cloud li, .collection-row, .folder) {
+  :root[data-layout="queue"] :is(.entry, .recent-item, .tag-cloud li, .collection-row, .folder) {
     animation-name: scroll-reveal-soft;
   }
 }
 
-:root[data-design="queue"] .page {
+:root[data-layout="queue"] .page {
   padding-top: 2.25rem;
 }
 
 /* Front page */
 
-:root[data-design="queue"] .queue-home {
+:root[data-layout="queue"] .queue-home {
   display: grid;
   gap: 3.5rem;
 }
 
-:root[data-design="queue"] .queue-head {
+:root[data-layout="queue"] .queue-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -144,7 +153,7 @@
   border-bottom: 2px solid var(--ink);
 }
 
-:root[data-design="queue"] .queue-head h2 {
+:root[data-layout="queue"] .queue-head h2 {
   font-family: var(--font-read);
   font-size: 2.25rem;
   font-weight: 600;
@@ -152,12 +161,12 @@
   line-height: 1.1;
 }
 
-:root[data-design="queue"] .queue-count {
+:root[data-layout="queue"] .queue-count {
   color: var(--accent);
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-:root[data-design="queue"] .queue-count-loading {
+:root[data-layout="queue"] .queue-count-loading {
   display: inline-block;
   width: 2.5ch;
   height: 0.7em;
@@ -166,10 +175,10 @@
   background: var(--rule);
 }
 
-:root[data-design="queue"] .queue-all,
-:root[data-design="queue"] .queue-section-head a,
-:root[data-design="queue"] .queue-more a,
-:root[data-design="queue"] .queue-empty a:not(.button) {
+:root[data-layout="queue"] .queue-all,
+:root[data-layout="queue"] .queue-section-head a,
+:root[data-layout="queue"] .queue-more a,
+:root[data-layout="queue"] .queue-empty a:not(.button) {
   color: var(--accent);
   font-weight: 600;
   text-decoration: underline;
@@ -177,24 +186,24 @@
   text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
-:root[data-design="queue"] :is(.queue-all, .queue-section-head a, .queue-more a, .queue-empty a:not(.button)):hover {
+:root[data-layout="queue"] :is(.queue-all, .queue-section-head a, .queue-more a, .queue-empty a:not(.button)):hover {
   text-decoration-color: currentColor;
 }
 
-:root[data-design="queue"] .queue-all::after,
-:root[data-design="queue"] .queue-more a::after {
+:root[data-layout="queue"] .queue-all::after,
+:root[data-layout="queue"] .queue-more a::after {
   content: " \2192";
 }
 
 /* The queue itself: numbered, because the order is the point. */
-:root[data-design="queue"] .queue-list {
+:root[data-layout="queue"] .queue-list {
   margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: queue;
 }
 
-:root[data-design="queue"] .queue-item {
+:root[data-layout="queue"] .queue-item {
   position: relative;
   display: grid;
   grid-template-columns: 2.75rem minmax(0, 1fr);
@@ -205,7 +214,7 @@
   counter-increment: queue;
 }
 
-:root[data-design="queue"] .queue-item::before {
+:root[data-layout="queue"] .queue-item::before {
   content: counter(queue);
   grid-row: 1 / span 2;
   padding-top: 0.2rem;
@@ -216,12 +225,12 @@
   transition: color 150ms ease-out;
 }
 
-:root[data-design="queue"] .queue-item:hover::before,
-:root[data-design="queue"] .queue-item:focus-within::before {
+:root[data-layout="queue"] .queue-item:hover::before,
+:root[data-layout="queue"] .queue-item:focus-within::before {
   color: var(--accent);
 }
 
-:root[data-design="queue"] .queue-title {
+:root[data-layout="queue"] .queue-title {
   max-width: 44rem;
   font-family: var(--font-read);
   font-size: 1.3rem;
@@ -232,7 +241,7 @@
   text-decoration: none;
 }
 
-:root[data-design="queue"] .queue-title:hover {
+:root[data-layout="queue"] .queue-title:hover {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--accent);
@@ -240,23 +249,23 @@
 }
 
 /* The top of the queue reads like the next page to open. */
-:root[data-design="queue"] .queue-item:first-child {
+:root[data-layout="queue"] .queue-item:first-child {
   padding-block: 1.5rem 1.4rem;
 }
 
-:root[data-design="queue"] .queue-item:first-child .queue-title {
+:root[data-layout="queue"] .queue-item:first-child .queue-title {
   font-size: 1.75rem;
   line-height: 1.22;
   letter-spacing: -0.015em;
 }
 
-:root[data-design="queue"] .queue-item:first-child::before {
+:root[data-layout="queue"] .queue-item:first-child::before {
   padding-top: 0.45rem;
   color: var(--accent);
   font-size: 1.35rem;
 }
 
-:root[data-design="queue"] .queue-meta {
+:root[data-layout="queue"] .queue-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -265,11 +274,11 @@
   font-size: var(--step--1);
 }
 
-:root[data-design="queue"] .queue-source {
+:root[data-layout="queue"] .queue-source {
   overflow-wrap: anywhere;
 }
 
-:root[data-design="queue"] .queue-collection {
+:root[data-layout="queue"] .queue-collection {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -277,7 +286,7 @@
   text-decoration: none;
 }
 
-:root[data-design="queue"] .queue-collection::before {
+:root[data-layout="queue"] .queue-collection::before {
   content: "";
   width: 0.5rem;
   height: 0.5rem;
@@ -285,12 +294,12 @@
   background: hsl(var(--hue, 210) 45% 42%);
 }
 
-:root[data-design="queue"] .queue-collection:hover {
+:root[data-layout="queue"] .queue-collection:hover {
   color: var(--ink);
   text-decoration: underline;
 }
 
-:root[data-design="queue"] .queue-empty {
+:root[data-layout="queue"] .queue-empty {
   display: grid;
   justify-items: start;
   gap: 0.6rem;
@@ -298,25 +307,25 @@
   color: var(--ink-soft);
 }
 
-:root[data-design="queue"] .queue-empty p {
+:root[data-layout="queue"] .queue-empty p {
   margin: 0;
   max-width: 38rem;
 }
 
 /* Second place: collections, the latest saved and the top tags. */
-:root[data-design="queue"] .queue-second {
+:root[data-layout="queue"] .queue-second {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 2.5rem 3.5rem;
   align-items: start;
 }
 
-:root[data-design="queue"] .queue-aside {
+:root[data-layout="queue"] .queue-aside {
   display: grid;
   gap: 2.5rem;
 }
 
-:root[data-design="queue"] .queue-section-head {
+:root[data-layout="queue"] .queue-section-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -326,17 +335,17 @@
   border-bottom: 1px solid var(--rule-strong);
 }
 
-:root[data-design="queue"] .queue-section-head h2 {
+:root[data-layout="queue"] .queue-section-head h2 {
   font-family: var(--font-read);
   font-size: 1.3rem;
   letter-spacing: -0.01em;
 }
 
-:root[data-design="queue"] .queue-section-head a {
+:root[data-layout="queue"] .queue-section-head a {
   font-size: var(--step--1);
 }
 
-:root[data-design="queue"] .queue-shelves {
+:root[data-layout="queue"] .queue-shelves {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   column-gap: 2rem;
@@ -345,13 +354,13 @@
   list-style: none;
 }
 
-:root[data-design="queue"] .queue-shelf {
+:root[data-layout="queue"] .queue-shelf {
   min-width: 0;
   padding: 0.8rem 0 0.9rem;
   border-bottom: 1px solid var(--rule);
 }
 
-:root[data-design="queue"] .queue-shelf-name {
+:root[data-layout="queue"] .queue-shelf-name {
   display: flex;
   align-items: center;
   gap: 0.55rem;
@@ -359,22 +368,22 @@
   text-decoration: none;
 }
 
-:root[data-design="queue"] .queue-shelf-name:hover {
+:root[data-layout="queue"] .queue-shelf-name:hover {
   color: var(--ink);
 }
 
-:root[data-design="queue"] .queue-shelf-name:hover > span:first-of-type {
+:root[data-layout="queue"] .queue-shelf-name:hover > span:first-of-type {
   text-decoration: underline;
 }
 
-:root[data-design="queue"] .queue-shelf-icon {
+:root[data-layout="queue"] .queue-shelf-icon {
   flex: none;
   width: 1.1rem;
   height: 1.1rem;
   color: hsl(var(--hue, 210) 45% 40%);
 }
 
-:root[data-design="queue"] .queue-shelf-count {
+:root[data-layout="queue"] .queue-shelf-count {
   margin-left: auto;
   color: var(--ink-soft);
   font-size: var(--step--1);
@@ -382,7 +391,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-:root[data-design="queue"] .queue-shelf-latest {
+:root[data-layout="queue"] .queue-shelf-latest {
   display: grid;
   gap: 0.15rem;
   margin: 0.4rem 0 0;
@@ -391,11 +400,11 @@
   font-size: var(--step--1);
 }
 
-:root[data-design="queue"] .queue-shelf-latest li {
+:root[data-layout="queue"] .queue-shelf-latest li {
   min-width: 0;
 }
 
-:root[data-design="queue"] .queue-shelf-latest a {
+:root[data-layout="queue"] .queue-shelf-latest a {
   display: block;
   overflow: hidden;
   color: var(--ink-soft);
@@ -404,25 +413,25 @@
   white-space: nowrap;
 }
 
-:root[data-design="queue"] .queue-shelf-latest a:hover {
+:root[data-layout="queue"] .queue-shelf-latest a:hover {
   color: var(--ink);
   text-decoration: underline;
 }
 
-:root[data-design="queue"] .queue-recent {
+:root[data-layout="queue"] .queue-recent {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-:root[data-design="queue"] .queue-recent li {
+:root[data-layout="queue"] .queue-recent li {
   display: grid;
   gap: 0.15rem;
   padding: 0.7rem 0;
   border-bottom: 1px solid var(--rule);
 }
 
-:root[data-design="queue"] .queue-recent-title {
+:root[data-layout="queue"] .queue-recent-title {
   font-family: var(--font-read);
   font-weight: 600;
   line-height: 1.35;
@@ -430,115 +439,115 @@
   text-decoration: none;
 }
 
-:root[data-design="queue"] .queue-recent-title:hover {
+:root[data-layout="queue"] .queue-recent-title:hover {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--accent);
 }
 
-:root[data-design="queue"] .queue-tags {
+:root[data-layout="queue"] .queue-tags {
   margin-top: 0.9rem;
 }
 
-:root[data-design="queue"] .queue-more {
+:root[data-layout="queue"] .queue-more {
   margin: 0.9rem 0 0;
   font-size: var(--step--1);
 }
 
 /* Shared surfaces: square corners and paper instead of pills and glass. */
-:root[data-design="queue"] .file-picker-zone {
+:root[data-layout="queue"] .file-picker-zone {
   border-radius: var(--radius);
   border-color: var(--rule-strong);
   background: var(--surface);
 }
 
-:root[data-design="queue"] .file-picker-zone:hover,
-:root[data-design="queue"] .file-picker-zone[data-over] {
+:root[data-layout="queue"] .file-picker-zone:hover,
+:root[data-layout="queue"] .file-picker-zone[data-over] {
   border-color: var(--ink-soft);
-  box-shadow: 0 6px 16px -12px rgb(35 33 28 / 0.35);
+  box-shadow: 0 6px 16px -12px color-mix(in srgb, var(--ink) 35%, transparent);
 }
 
-:root[data-design="queue"] .file-picker-icon,
-:root[data-design="queue"] .file-picker-zone[data-chosen] .file-picker-icon {
+:root[data-layout="queue"] .file-picker-icon,
+:root[data-layout="queue"] .file-picker-zone[data-chosen] .file-picker-icon {
   border-radius: var(--radius);
   background: var(--accent);
   box-shadow: none;
 }
 
-:root[data-design="queue"] .file-picker-zone[data-chosen] .file-picker-icon {
+:root[data-layout="queue"] .file-picker-zone[data-chosen] .file-picker-icon {
   background: var(--ok);
 }
 
-:root[data-design="queue"] .tag {
+:root[data-layout="queue"] .tag {
   border-radius: var(--radius);
   border-color: var(--rule);
 }
 
-:root[data-design="queue"] a.tag:hover {
+:root[data-layout="queue"] a.tag:hover {
   border-color: var(--ink-soft);
   color: var(--ink);
 }
 
-:root[data-design="queue"] .shelf {
+:root[data-layout="queue"] .shelf {
   border-top-color: var(--ink);
 }
 
-:root[data-design="queue"] .entry-title:hover {
+:root[data-layout="queue"] .entry-title:hover {
   color: var(--ink);
   text-decoration-color: var(--accent);
   text-decoration-thickness: 2px;
 }
 
-:root[data-design="queue"] .browse-head,
-:root[data-design="queue"] .side-panel-head {
+:root[data-layout="queue"] .browse-head,
+:root[data-layout="queue"] .side-panel-head {
   border-bottom-color: var(--rule-strong);
 }
 
-:root[data-design="queue"] .sort-links a[aria-current="true"] {
+:root[data-layout="queue"] .sort-links a[aria-current="true"] {
   color: var(--ink);
 }
 
 @media (max-width: 900px) {
-  :root[data-design="queue"] .queue-second {
+  :root[data-layout="queue"] .queue-second {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 /* Phone: one line for the name, search and bell, one for the menu. */
 @media (max-width: 760px) {
-  :root[data-design="queue"] .masthead-inner {
+  :root[data-layout="queue"] .masthead-inner {
     gap: 0.5rem 0.6rem;
     padding-block: 0.55rem 0.35rem;
   }
 
-  :root[data-design="queue"] .wordmark {
+  :root[data-layout="queue"] .wordmark {
     order: 0;
     font-size: 1.2rem;
   }
 
-  :root[data-design="queue"] .header-search {
+  :root[data-layout="queue"] .header-search {
     order: 1;
     flex: 1 1 0;
     min-height: 2.4rem;
     padding-inline: 0.65rem 0.5rem;
   }
 
-  :root[data-design="queue"] .bell {
+  :root[data-layout="queue"] .bell {
     order: 2;
     margin-left: 0;
   }
 
-  :root[data-design="queue"] .masthead-inner nav {
+  :root[data-layout="queue"] .masthead-inner nav {
     order: 3;
   }
 
-  :root[data-design="queue"] .nav {
+  :root[data-layout="queue"] .nav {
     display: flex;
     justify-content: space-between;
     gap: 0.15rem;
   }
 
-  :root[data-design="queue"] .nav a {
+  :root[data-layout="queue"] .nav a {
     flex-direction: row;
     padding-inline: 0.4rem;
     justify-content: center;
@@ -549,55 +558,55 @@
     text-underline-offset: 0.35em;
   }
 
-  :root[data-design="queue"] .nav-icon {
+  :root[data-layout="queue"] .nav-icon {
     width: 1rem;
     height: 1rem;
   }
 
-  :root[data-design="queue"] .nav a[aria-current="page"],
-  :root[data-design="queue"]:has(.library, .article, .reading) .nav a[href="/articles"],
-  :root[data-design="queue"]:has(.collection-list, .collection-form) .nav a[href="/collections"],
-  :root[data-design="queue"]:has(.add-section) .nav a[href="/add"] {
+  :root[data-layout="queue"] .nav a[aria-current="page"],
+  :root[data-layout="queue"]:has(.library, .article, .reading) .nav a[href="/articles"],
+  :root[data-layout="queue"]:has(.collection-list, .collection-form) .nav a[href="/collections"],
+  :root[data-layout="queue"]:has(.add-section) .nav a[href="/add"] {
     background: var(--accent-wash);
     color: var(--accent);
   }
 
-  :root[data-design="queue"] .page {
+  :root[data-layout="queue"] .page {
     padding-top: 1.5rem;
   }
 
-  :root[data-design="queue"] .queue-home {
+  :root[data-layout="queue"] .queue-home {
     gap: 2.75rem;
   }
 
-  :root[data-design="queue"] .queue-head h2 {
+  :root[data-layout="queue"] .queue-head h2 {
     font-size: 1.85rem;
   }
 
-  :root[data-design="queue"] .queue-item {
+  :root[data-layout="queue"] .queue-item {
     grid-template-columns: 1.9rem minmax(0, 1fr);
     column-gap: 0.35rem;
   }
 
-  :root[data-design="queue"] .queue-title {
+  :root[data-layout="queue"] .queue-title {
     font-size: 1.15rem;
   }
 
-  :root[data-design="queue"] .queue-item:first-child .queue-title {
+  :root[data-layout="queue"] .queue-item:first-child .queue-title {
     font-size: 1.4rem;
   }
 }
 
 /* Too narrow for the menu's icons and words on one line: words only. */
 @media (max-width: 420px) {
-  :root[data-design="queue"] .nav .nav-icon {
+  :root[data-layout="queue"] .nav .nav-icon {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root[data-design="queue"] .queue-item::before,
-  :root[data-design="queue"] .nav a {
+  :root[data-layout="queue"] .queue-item::before,
+  :root[data-layout="queue"] .nav a {
     transition: none;
   }
 }

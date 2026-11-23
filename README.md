@@ -60,15 +60,18 @@ The installed app is the same site: it needs `make start` running and shows the 
 
 ### Design proposals
 
-`make designs`, run next to `make start` (which serves the API), builds and serves three alternative designs of the same app on their own ports, with the same library and the same functions:
+At the foot of every page, **Design** switches the app's look in place. The choice is kept in that browser (the `rv-design` cookie); every design has the same library and the same functions:
 
-| Port | Design |
+| Design | What changes |
 |---|---|
-| 3002 | `queue`: the home starts with what is left to read |
-| 3003 | `editorial`: a magazine or book look |
-| 3004 | `compact`: a dense list for sorting many links |
+| Current | The app as it is, and the default |
+| Reading queue, current colors | The home starts with what is left to read; the app's colors, flat |
+| Reading queue, current colors and glow | The same, with the app's halos and glass header |
+| Reading queue, paper | The same home on warm paper |
+| Editorial | A magazine or book look |
+| Compact | A dense list for sorting many links, with labeled row actions |
 
-Each is the web app built with `NEXT_PUBLIC_RV_DESIGN=<name>` into `apps/web/.next-<name>`; its styles live in `apps/web/src/app/designs/<name>/`. The app on :3001 keeps the current design.
+Each design's styles live in `apps/web/src/app/designs/<name>/`, scoped to its `data-design` or `data-layout`, and the list is in `apps/web/src/config/design.ts`.
 
 ## Commands
 
