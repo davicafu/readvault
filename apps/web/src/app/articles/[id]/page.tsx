@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { brand } from "@/config/brand";
-import { ApiError, isWebUrl, type Article, type ArticleContent, type Collection, type Suggestions } from "@/lib/api";
+import { ApiError, isWebUrl, type Article, type ArticleContent, type Collection, type Suggestions, type TagCount } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { outline } from "@/lib/markdown";
 import { apiGet } from "@/lib/server-api";
@@ -62,6 +62,16 @@ async function loadSuggestions(id: string): Promise<Suggestions | null> {
   }
 }
 
+// The library's tags, offered while typing a new one. Without them the tag
+// field works as before.
+async function loadTags(): Promise<string[]> {
+  try {
+    return (await apiGet<{ tags: TagCount[] }>("/api/tags")).tags.map((t) => t.name);
+  } catch {
+    return [];
+  }
+}
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { article } = await loadArticle((await params).id);
   return { title: article ? article.title || "Untitled bookmark" : "Article unavailable" };
@@ -69,11 +79,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function ArticlePage({ params }: { params: Params }) {
   const { id } = await params;
-  const [{ article: a, error }, content, collections, suggestions] = await Promise.all([
+  const [{ article: a, error }, content, collections, suggestions, knownTags] = await Promise.all([
     loadArticle(id),
     loadContent(id),
     loadCollections(),
     loadSuggestions(id),
+    loadTags(),
   ]);
   if (!a) return <ArticleError error={error} />;
 
@@ -106,6 +117,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
           collectionId={a.collection?.id ?? null}
           collections={collections}
           suggestions={suggestions}
+          knownTags={knownTags}
           folded={content?.status === "complete"}
         />
         {content === undefined ? (

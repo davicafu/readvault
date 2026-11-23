@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
+import { useState, useTransition, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react";
 
 import Link from "next/link";
 
@@ -19,6 +19,9 @@ type Props = {
   collections: Collection[] | null;
   // null when there are none to offer or they could not be loaded.
   suggestions: Suggestions | null;
+  // The names of the library's tags, offered while typing; empty when they
+  // could not be loaded.
+  knownTags: string[];
   // Folded away once the article has its text; the person opens it to edit.
   folded: boolean;
 };
@@ -30,6 +33,7 @@ export function ArticleEditor({
   collectionId: initialCollection,
   collections,
   suggestions,
+  knownTags,
   folded,
 }: Props) {
   const [open, setOpen] = useState(!folded);
@@ -44,14 +48,33 @@ export function ArticleEditor({
   const [saving, startSaving] = useTransition();
   const [deleting, setDeleting] = useState(false);
 
+  // The library's tags this article does not have yet.
+  const offeredTags = knownTags.filter((k) => !tags.some((t) => t.toLowerCase() === k.toLowerCase()));
+
   const problemFor = (field: string) => problems.find((p) => p.field === field)?.message;
 
-  const addDraft = () => {
-    const name = draft.trim().replace(/\s+/g, " ");
+  const addTag = (raw: string) => {
+    const typed = raw.trim().replace(/\s+/g, " ");
+    // A tag the library already has keeps its own spelling.
+    const name = knownTags.find((k) => k.toLowerCase() === typed.toLowerCase()) ?? typed;
     if (name && !tags.some((t) => t.toLowerCase() === name.toLowerCase())) {
       setTags([...tags, name]);
     }
     setDraft("");
+  };
+  const addDraft = () => addTag(draft);
+
+  // Picking one of the offered tags adds it at once. The browser fills the
+  // field with an event that is not typing (no InputEvent, or a replacement).
+  const onTagChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const native = e.nativeEvent;
+    const picked = !(native instanceof InputEvent) || native.inputType === "insertReplacementText";
+    if (picked && offeredTags.some((k) => k === value)) {
+      addTag(value);
+    } else {
+      setDraft(value);
+    }
   };
 
   const onTagKey = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -179,14 +202,23 @@ export function ArticleEditor({
               id="tag-draft"
               value={draft}
               maxLength={64}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={onTagChange}
               onKeyDown={onTagKey}
               onBlur={addDraft}
+              list={offeredTags.length > 0 ? "known-tags" : undefined}
+              autoComplete="off"
               aria-describedby="tag-help"
             />
+            {offeredTags.length > 0 ? (
+              <datalist id="known-tags">
+                {offeredTags.map((k) => (
+                  <option key={k.toLowerCase()} value={k} />
+                ))}
+              </datalist>
+            ) : null}
           </div>
           <p id="tag-help" className="fine-print">
-            Press Enter or type a comma to add a tag.
+            Press Enter or type a comma to add a tag. While you type, the tags you already have are offered.
           </p>
           {suggestedTags.length > 0 ? (
             <div className="suggestions">
