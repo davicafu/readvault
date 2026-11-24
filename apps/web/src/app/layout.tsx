@@ -6,8 +6,12 @@ import { Suspense, type ReactNode } from "react";
 import { brand } from "@/config/brand";
 import { layoutOf } from "@/config/design";
 import { getDesign } from "@/lib/design-server";
+import { fontClasses as darkroomFonts } from "./designs/darkroom/fonts";
+import { fontClasses as focusFonts } from "./designs/focus/fonts";
+import { fontClasses as herbariumFonts } from "./designs/herbarium/fonts";
 import { fontClasses as posterFonts } from "./designs/poster/fonts";
 import { fontClasses as queueFonts } from "./designs/queue/fonts";
+import { fontClasses as risoFonts } from "./designs/riso/fonts";
 import { fontClasses as shelfFonts } from "./designs/shelf/fonts";
 import { DesignPicker } from "./DesignPicker";
 import { DesignProvider } from "./DesignContext";
@@ -20,11 +24,15 @@ import "./globals.css";
 import "./designs/queue/design.css";
 import "./designs/shelf/design.css";
 import "./designs/poster/design.css";
+import "./designs/riso/design.css";
+import "./designs/focus/design.css";
+import "./designs/herbarium/design.css";
+import "./designs/darkroom/design.css";
 import "./designs/motion/design.css";
 
 // The proposals' fonts are not preloaded, so a browser downloads them only
 // for the design it shows.
-const designFonts = [queueFonts, shelfFonts, posterFonts].filter(Boolean).join(" ");
+const designFonts = [queueFonts, shelfFonts, posterFonts, risoFonts, focusFonts, herbariumFonts, darkroomFonts].filter(Boolean).join(" ");
 
 const literata = Literata({ subsets: ["latin", "latin-ext"], variable: "--font-literata", display: "swap" });
 const schibsted = Schibsted_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-schibsted", display: "swap" });

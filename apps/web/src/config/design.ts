@@ -8,6 +8,10 @@ export const designs = [
   { id: "queue", label: "Reading queue", note: "Unread first, warm paper and ink", layout: "queue" },
   { id: "shelf", label: "Shelf", note: "Collections as books on a shelf", layout: "current" },
   { id: "poster", label: "Poster", note: "Bold type and blocks of color", layout: "current" },
+  { id: "riso", label: "Riso", note: "Two-ink risograph print", layout: "current" },
+  { id: "focus", label: "Focus", note: "Unread first, one calm column", layout: "queue" },
+  { id: "herbarium", label: "Herbarium", note: "Collections as pressed specimen sheets", layout: "current" },
+  { id: "darkroom", label: "Darkroom", note: "Contact sheets under a safelight", layout: "current" },
 ] as const;
 
 export type Design = (typeof designs)[number]["id"];

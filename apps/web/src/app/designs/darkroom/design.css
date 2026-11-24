@@ -1,0 +1,934 @@
+/* The "darkroom" design. Every rule is scoped to :root[data-design="darkroom"].
+
+   The world: a photographic darkroom. By default the room is dark, lit by a
+   red-amber safelight over the bench; in the light scheme it is the light
+   table where the prints are inspected. The film itself, black rebate with
+   its sprocket holes and edge printing, is the one object that stays the
+   same in both.
+
+   Home: each collection is a contact sheet. Its three latest titles are the
+   frames of a strip of film, its count is printed along the rebate like the
+   film's edge printing (in the collection's hue), and its name is written
+   under the strip in grease pencil. Library: a print log. Article: a print
+   hanging to dry, the text on print-white paper.
+
+   Motion: one authored moment. The sheets go into the tray one after
+   another and their images develop: the strip, the name and then each frame
+   fade up from blank paper. Pointing at a frame puts a loupe over it; pointing
+   at a sheet draws a grease-pencil ring around its name. Only transform and
+   opacity move; nothing loops, and every resting style is the finished one,
+   so a skipped animation (reduced motion) hides nothing. */
+
+/* Tokens: the room under the safelight (the default scheme). */
+:root[data-design="darkroom"] {
+  --paper: #150d0b;
+  --surface: #20150f;
+  --ink: #f3e7da;
+  --ink-soft: #c9b1a1;
+  --rule: #3f2c25;
+  --accent: #f2a35f;
+  --accent-ink: #1b0f08;
+  --ok: #8fcf9f;
+  --warn: #efbd62;
+  --bad: #ff9a8a;
+  --focus: #ffd27d;
+
+  /* The safelight's glow over the bench. */
+  --safelight: rgb(214 52 26 / 0.2);
+  --safelight-line: #c23a22;
+  /* A contact sheet: its paper, the grease pencil, the film. */
+  --sheet: #2c1c17;
+  --sheet-edge: #3d2822;
+  --pencil: #ffd27d;
+  --film: #110a08;
+  --hole: #3a2620;
+  --edge-l: 72%;
+  --frame-a: 82%;
+  --frame-b: 67%;
+  --frame-s: 24%;
+  --frame-ink: #1b110d;
+  --loupe: #7a675d;
+  --loupe-lit: #b59f92;
+  /* The print hanging to dry. */
+  --print: #ece0d1;
+  --print-ink: #21160f;
+  --print-soft: #5c4a3f;
+  --print-rule: #d2c1ad;
+  --clip: #6b5a51;
+  --wire: #5e4a41;
+  --shadow: rgb(0 0 0 / 0.55);
+
+  --font-pencil: var(--font-darkroom-pencil), "Marker Felt", "Comic Sans MS", cursive;
+  --font-edge: var(--font-darkroom-edge), "Arial Narrow", sans-serif;
+  --font-read: var(--font-darkroom-read), Georgia, "Times New Roman", serif;
+
+  --radius: 3px;
+  --masthead-bg: #1b110d;
+  --glass: var(--surface);
+  --glass-rule: var(--rule);
+  --search-fill: rgb(255 240 225 / 0.04);
+  --grain-opacity: 0;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Developer: the latent image is slow to show, then comes up fast. */
+  --ease-develop: cubic-bezier(0.55, 0, 0.25, 1);
+
+  color-scheme: dark;
+  scrollbar-color: var(--rule) transparent;
+  caret-color: var(--accent);
+}
+
+/* The light table: daylight from below, prints in white paper. */
+@media (prefers-color-scheme: light) {
+  :root[data-design="darkroom"] {
+    --paper: #ebeae4;
+    --surface: #fbfaf6;
+    --ink: #1d1714;
+    --ink-soft: #594b43;
+    --rule: #d2cbc1;
+    --accent: #8e3913;
+    --accent-ink: #ffffff;
+    --ok: #2e6b47;
+    --warn: #7a5200;
+    --bad: #a3271f;
+    --focus: #d0341f;
+
+    --safelight: rgb(255 255 255 / 0.75);
+    --safelight-line: #c0281b;
+    --sheet: #fffdf9;
+    --sheet-edge: #ded7cc;
+    --pencil: #c0281b;
+    --film: #130d0b;
+    --hole: #f4f3ee;
+    --edge-l: 72%;
+    --frame-a: 91%;
+    --frame-b: 77%;
+    --frame-s: 16%;
+    --frame-ink: #1b1411;
+    --loupe: #2b2725;
+    --loupe-lit: #6d6560;
+    --print: #fffdf8;
+    --print-ink: #1f1813;
+    --print-soft: #5a4b42;
+    --print-rule: #e1d8cc;
+    --clip: #8a817a;
+    --wire: #8a817a;
+    --shadow: rgb(60 40 25 / 0.28);
+    --masthead-bg: #fbfaf6;
+    --search-fill: #ffffff;
+    color-scheme: light;
+  }
+}
+
+:root[data-design="darkroom"] ::selection {
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
+  color: var(--ink);
+}
+
+:root[data-design="darkroom"] body {
+  background:
+    radial-gradient(80% 32rem at 50% -6rem, var(--safelight), transparent 72%),
+    var(--paper);
+}
+
+/* No aurora, no grain, no sparks, no glow: the room has one lamp. */
+:root[data-design="darkroom"] :is(.backdrop, .folder-dust, .folder-glow, .folder-mark) {
+  display: none;
+}
+
+:root[data-design="darkroom"] body::before {
+  display: none;
+}
+
+/* Nothing waits for the scroll, and the page does not slide in: the sheets'
+   developing is the one entrance. */
+:root[data-design="darkroom"] :is(.entry, .recent-item, .tag-cloud li, .collection-row, .folder, .prose > *, .page) {
+  animation: none;
+}
+
+/* Frame: the header is the bench's edge, the safelight's line under it. */
+:root[data-design="darkroom"] .masthead {
+  background: var(--masthead-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 0;
+  box-shadow: inset 0 -2px 0 var(--safelight-line);
+}
+
+:root[data-design="darkroom"] .wordmark {
+  font-family: var(--font-read);
+  font-size: 1.6rem;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+:root[data-design="darkroom"] :is(
+    .header-search,
+    .header-search-chip,
+    .header-search-key,
+    .header-search-menu,
+    .header-search-help,
+    .bell-panel,
+    .sort-links,
+    .sort-links a,
+    .tag,
+    .badge,
+    .collection-hop a,
+    .icon-button-tip,
+    .notice,
+    .facts,
+    .saved-texts,
+    .file-picker-zone,
+    .shelf-card-empty
+  ) {
+  border-radius: var(--radius);
+}
+
+:root[data-design="darkroom"] .header-search:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+:root[data-design="darkroom"] .nav-icon {
+  opacity: 1;
+}
+
+:root[data-design="darkroom"] .nav a[aria-current="page"] {
+  color: var(--ink);
+  text-decoration-color: var(--safelight-line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+:root[data-design="darkroom"] .reading-progress-bar {
+  background: var(--safelight-line);
+  opacity: 1;
+}
+
+/* Headings: set in the reading face, like a photo book's captions. */
+:root[data-design="darkroom"] :is(.page-title, .article-title) {
+  font-family: var(--font-read);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+:root[data-design="darkroom"] .page-title {
+  font-size: 2.9rem;
+}
+
+:root[data-design="darkroom"] .browse-head {
+  border-bottom-color: var(--rule);
+}
+
+:root[data-design="darkroom"] .browse-head h2 {
+  font-family: var(--font-read);
+  font-size: 1.9rem;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+:root[data-design="darkroom"] :is(.side-panel h2, .add-section h2, .saved-texts h2, .toc-title) {
+  font-family: var(--font-read);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+:root[data-design="darkroom"] :is(.side-panel h2, .toc-title) {
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+:root[data-design="darkroom"] :is(.add-section h2, .saved-texts h2) {
+  font-size: 1.5rem;
+}
+
+/* Controls. */
+:root[data-design="darkroom"] .button:hover {
+  filter: none;
+  background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+}
+
+:root[data-design="darkroom"] .button-quiet:hover {
+  background: transparent;
+}
+
+:root[data-design="darkroom"] .icon-button {
+  background: var(--surface);
+}
+
+:root[data-design="darkroom"] :is(.input, .select) {
+  background: var(--surface);
+}
+
+:root[data-design="darkroom"] .icon-button-tip {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The home: contact sheets on the bench, or on the light table. */
+
+:root[data-design="darkroom"] .shelf-card-empty {
+  border: 1px solid var(--sheet-edge);
+  background: var(--sheet);
+}
+
+:root[data-design="darkroom"] .shelf-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+
+@media (min-width: 700px) {
+  :root[data-design="darkroom"] .shelf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 2rem;
+  }
+}
+
+/* The sheet's geometry follows its width: three frames of 3:2 film side by
+   side, the rebate above with its holes, below with the edge printing. */
+:root[data-design="darkroom"] .folder {
+  --pad: 0.9rem;
+  --side: 0.35rem;
+  --gap: 0.3rem;
+  --rebate-t: 1.05rem;
+  --rebate-b: 1.75rem;
+  --frame-w: calc((100cqw - 2 * var(--pad) - 2 * var(--side) - 2 * var(--gap)) / 3);
+  --frame-h: calc(var(--frame-w) * 2 / 3);
+  --band-h: calc(var(--rebate-t) + var(--frame-h) + var(--rebate-b));
+  --edge: hsl(var(--hue, 30) 95% var(--edge-l));
+  --frame-1: hsl(var(--hue, 30) var(--frame-s) var(--frame-a));
+  --frame-2: hsl(var(--hue, 30) calc(var(--frame-s) * 0.8) var(--frame-b));
+  container-type: inline-size;
+  position: relative;
+  height: auto;
+  isolation: isolate;
+  transition: none;
+}
+
+:root[data-design="darkroom"] .folder:hover,
+:root[data-design="darkroom"] .folder:focus-within {
+  z-index: 3;
+  transform: none;
+}
+
+/* The paper. */
+:root[data-design="darkroom"] .folder-back {
+  inset: 0;
+  border: 1px solid var(--sheet-edge);
+  border-radius: 2px;
+  background: var(--sheet);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.08), 0 14px 26px -18px var(--shadow);
+}
+
+:root[data-design="darkroom"] .folder-back::before {
+  display: none;
+}
+
+/* The whole sheet opens the collection; the frames sit above it. */
+:root[data-design="darkroom"] .folder-front {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  align-content: start;
+  gap: 0.6rem;
+  min-height: 100%;
+  overflow: visible;
+  padding: calc(var(--pad) + var(--band-h) + 0.75rem) var(--pad) 0.95rem;
+  border-radius: 2px;
+  background: none;
+  box-shadow: none;
+  color: var(--pencil);
+  text-decoration: none;
+  transform: none;
+  transition: none;
+}
+
+:root[data-design="darkroom"] .folder-front:hover,
+:root[data-design="darkroom"] .folder:focus-within .folder-front {
+  color: var(--pencil);
+  transform: none;
+}
+
+:root[data-design="darkroom"] .folder-front:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* The strip of film: black rebate, a row of sprocket holes along each edge. */
+:root[data-design="darkroom"] .folder-front::before {
+  content: "";
+  position: absolute;
+  top: var(--pad);
+  left: var(--pad);
+  right: var(--pad);
+  height: var(--band-h);
+  background:
+    linear-gradient(90deg, var(--hole) 0 0.5rem, transparent 0.5rem) 0.3rem 0.32rem / 0.92rem 0.4rem repeat-x,
+    linear-gradient(90deg, var(--hole) 0 0.5rem, transparent 0.5rem) 0.3rem calc(100% - 0.28rem) / 0.92rem 0.4rem repeat-x,
+    var(--film);
+}
+
+/* The collection's icon, drawn in the same grease pencil. */
+:root[data-design="darkroom"] .folder-icon {
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  border: 2px solid currentColor;
+  border-radius: 50% 46% 52% 44%;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-design="darkroom"] .folder-icon svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* The name, in grease pencil under the strip. */
+:root[data-design="darkroom"] .folder-title {
+  position: relative;
+  justify-self: start;
+  font-family: var(--font-pencil);
+  font-size: 1.45rem;
+  font-weight: 400;
+  line-height: 1.15;
+  transform: rotate(-1.2deg);
+}
+
+/* The ring drawn around the name: two loops of the pencil, hidden until the
+   sheet is pointed at or focused. */
+:root[data-design="darkroom"] .folder-title::before,
+:root[data-design="darkroom"] .folder-title::after {
+  content: "";
+  position: absolute;
+  inset: -0.45rem -0.85rem -0.35rem -0.75rem;
+  border: 2.5px solid var(--pencil);
+  border-width: 2.5px 3px 2px 2.5px;
+  border-radius: 52% 48% 50% 46% / 58% 50% 52% 44%;
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(-70deg) scale(0.7);
+  transition:
+    opacity 160ms ease-out,
+    transform 380ms var(--ease-out);
+}
+
+:root[data-design="darkroom"] .folder-title::after {
+  inset: -0.3rem -0.6rem -0.5rem -0.95rem;
+  border-width: 1.5px 2px 2.5px 1.5px;
+  transform: rotate(60deg) scale(0.75);
+  transition-delay: 90ms;
+}
+
+:root[data-design="darkroom"] .folder-front:is(:hover, :focus-visible) .folder-title::before {
+  opacity: 1;
+  transform: rotate(-3deg);
+}
+
+:root[data-design="darkroom"] .folder-front:is(:hover, :focus-visible) .folder-title::after {
+  opacity: 1;
+  transform: rotate(4deg);
+}
+
+/* The count, printed along the rebate in the collection's hue. */
+:root[data-design="darkroom"] .folder-count {
+  position: absolute;
+  top: calc(var(--pad) + var(--rebate-t) + var(--frame-h) + 0.12rem);
+  left: calc(var(--pad) + var(--side) + 0.1rem);
+  color: var(--edge);
+  opacity: 1;
+  font-family: var(--font-edge);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+/* The frames: the latest titles, printed as positives. */
+:root[data-design="darkroom"] .folder-sheets {
+  position: absolute;
+  inset: calc(var(--pad) + var(--rebate-t)) calc(var(--pad) + var(--side)) auto;
+  z-index: 2;
+  display: flex;
+  gap: var(--gap);
+  height: var(--frame-h);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:root[data-design="darkroom"] .folder-sheets li {
+  position: relative;
+  inset: auto;
+  flex: 0 0 var(--frame-w);
+  min-width: 0;
+  animation: none;
+}
+
+:root[data-design="darkroom"] .folder-sheet {
+  position: relative;
+  display: -webkit-box;
+  height: 100%;
+  padding: 0.4rem 0.5rem;
+  overflow: hidden;
+  border-radius: 1px;
+  background: linear-gradient(165deg, var(--frame-1), var(--frame-2));
+  box-shadow: none;
+  color: var(--frame-ink);
+  font-family: var(--font-read);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.22;
+  text-decoration: none;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  transform: none;
+  transition: transform 260ms var(--ease-out);
+}
+
+:root[data-design="darkroom"] .folder-sheets li:nth-child(2) .folder-sheet {
+  background: linear-gradient(200deg, var(--frame-1), var(--frame-2));
+}
+
+:root[data-design="darkroom"] .folder-sheets li:nth-child(3) .folder-sheet {
+  background: linear-gradient(135deg, var(--frame-2), var(--frame-1) 70%);
+}
+
+:root[data-design="darkroom"] .folder-sheet:hover {
+  color: var(--frame-ink);
+}
+
+:root[data-design="darkroom"] .folder:is(:hover, :focus-within) .folder-sheet {
+  transform: none;
+}
+
+:root[data-design="darkroom"] .folder-sheet:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The loupe: a black-rimmed lens set down over the frame. */
+:root[data-design="darkroom"] .folder-sheets li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 172%;
+  aspect-ratio: 1;
+  border: 0.45rem solid var(--loupe);
+  border-radius: 50%;
+  background: var(--film);
+  box-shadow:
+    inset 0 0 0 1px var(--loupe-lit),
+    0 18px 30px -14px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  transition:
+    opacity 140ms ease-out,
+    transform 260ms var(--ease-out);
+}
+
+:root[data-design="darkroom"] .folder-sheets li:is(:hover, :focus-within) {
+  z-index: 4;
+}
+
+:root[data-design="darkroom"] .folder-sheets li:is(:hover, :focus-within)::before {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+:root[data-design="darkroom"] .folder:is(:hover, :focus-within) .folder-sheets li:is(:hover, :focus-within) .folder-sheet {
+  transform: scale(1.5);
+}
+
+/* The authored moment: the sheets go into the tray one after another, and
+   on each the image comes up out of the blank paper: the strip and the
+   name, then frame by frame. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-design="darkroom"] .folder-back {
+    animation: darkroom-tray 360ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 11) * 90ms);
+  }
+
+  :root[data-design="darkroom"] .folder-front {
+    animation: darkroom-develop 1000ms var(--ease-develop) backwards;
+    animation-delay: calc(min(var(--i, 0), 11) * 90ms + 140ms);
+  }
+
+  :root[data-design="darkroom"] .folder-sheets li {
+    animation: darkroom-develop 850ms var(--ease-develop) backwards;
+    animation-delay: calc(min(var(--i, 0), 11) * 90ms + 380ms + var(--j, 0) * 120ms);
+  }
+}
+
+@keyframes darkroom-tray {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes darkroom-develop {
+  from {
+    opacity: 0;
+    transform: scale(1.012);
+  }
+}
+
+/* The entrance waits for the first frame on screen (layout.tsx). */
+@media (scripting: enabled) {
+  :root[data-design="darkroom"]:not([data-painted]) :is(.folder-back, .folder-front, .folder-sheets li) {
+    animation-play-state: paused;
+  }
+}
+
+/* Recently added: a row of prints from the last session. */
+:root[data-design="darkroom"] .recent-grid {
+  gap: 1.5rem 2rem;
+}
+
+:root[data-design="darkroom"] .recent-item {
+  gap: 0.3rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--rule);
+}
+
+:root[data-design="darkroom"] .recent-source {
+  font-size: var(--step--1);
+}
+
+:root[data-design="darkroom"] .recent-title {
+  font-family: var(--font-read);
+  font-size: 1.12rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+:root[data-design="darkroom"] .recent-title:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--safelight-line);
+}
+
+/* A collection, wherever it is named: a tiny frame of film with its hue. */
+:root[data-design="darkroom"] :is(.recent-collection, .collection-hero, .collection-hop a) {
+  --spine: hsl(var(--hue, 30) 95% var(--edge-l));
+}
+
+:root[data-design="darkroom"] :is(.recent-collection, .collection-hop a)::before {
+  width: 0.7rem;
+  height: 0.5rem;
+  border-radius: 1px;
+  background: var(--film);
+  box-shadow: inset 0 0 0 0.14rem var(--film), inset 0 0 0 1rem var(--spine);
+}
+
+:root[data-design="darkroom"] .tag-count {
+  color: var(--ink-soft);
+}
+
+/* The library: the print log. Each row is one print; pointing at it rings
+   it in grease pencil in the margin. */
+:root[data-design="darkroom"] .shelf {
+  border-top: 2px solid var(--ink);
+}
+
+:root[data-design="darkroom"] .entry {
+  border-bottom: 1px solid var(--rule);
+}
+
+:root[data-design="darkroom"] .entry-body {
+  position: relative;
+  padding-left: 2.1rem;
+  background: var(--paper);
+}
+
+:root[data-design="darkroom"] .entry-body::before {
+  content: "";
+  position: absolute;
+  top: 1.15rem;
+  left: 0.15rem;
+  width: 1.3rem;
+  height: 1.05rem;
+  border: 2px solid var(--rule);
+  border-width: 2px 2.5px 1.5px 2px;
+  border-radius: 54% 46% 50% 48% / 60% 52% 48% 44%;
+  transform: rotate(-8deg);
+  transition: transform 300ms var(--ease-out), border-color 120ms ease-out;
+}
+
+:root[data-design="darkroom"] .entry:hover .entry-body::before,
+:root[data-design="darkroom"] .entry:focus-within .entry-body::before {
+  border-color: var(--pencil);
+  transform: rotate(14deg) scale(1.15);
+}
+
+:root[data-design="darkroom"] .entry-title {
+  font-family: var(--font-read);
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+:root[data-design="darkroom"] .entry-title:hover {
+  color: var(--ink);
+  text-decoration-color: var(--safelight-line);
+  text-decoration-thickness: 2px;
+}
+
+/* The collection, printed on a scrap of film in its hue. */
+:root[data-design="darkroom"] .entry-collection {
+  gap: 0.35rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 1px;
+  background: var(--film);
+  color: hsl(var(--hue, 30) 95% 74%);
+  font-family: var(--font-edge);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+:root[data-design="darkroom"] .entry-collection:hover {
+  background: var(--film);
+  color: hsl(var(--hue, 30) 95% 84%);
+  text-decoration: underline;
+}
+
+:root[data-design="darkroom"] .side-panel-icon,
+:root[data-design="darkroom"] .side-panel-count {
+  opacity: 1;
+}
+
+:root[data-design="darkroom"] .side-panel-count {
+  color: var(--ink-soft);
+}
+
+:root[data-design="darkroom"] .side-panel li a[aria-current="true"],
+:root[data-design="darkroom"] .sort-links a[aria-current="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+:root[data-design="darkroom"] .side-panel li a[aria-current="true"] .side-panel-count {
+  color: var(--paper);
+}
+
+/* An open collection: its name over a length of rebate in its hue. */
+:root[data-design="darkroom"] .collection-hero {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+:root[data-design="darkroom"] .collection-hero::after {
+  content: "";
+  display: block;
+  height: 0.55rem;
+  margin-top: 1rem;
+  background:
+    linear-gradient(90deg, var(--spine) 0 1.6rem, transparent 1.6rem) 0.6rem 50% / 3.4rem 0.18rem repeat-x,
+    var(--film);
+}
+
+/* The article: a print hanging to dry. */
+:root[data-design="darkroom"] .article-title {
+  font-size: 2.8rem;
+}
+
+:root[data-design="darkroom"] .reading {
+  position: relative;
+  margin-top: 3.25rem;
+  padding: 2.25rem clamp(1.1rem, 4vw, 3rem) 3rem;
+  border: 1px solid var(--print-rule);
+  border-top: 0;
+  border-radius: 1px;
+  background: var(--print);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.1), 0 30px 50px -30px var(--shadow);
+  /* On the print, everything takes the print's own inks. */
+  --ink: var(--print-ink);
+  --ink-soft: var(--print-soft);
+  --rule: var(--print-rule);
+  --surface: #f3ece2;
+  --accent: #8e3913;
+  --accent-ink: #ffffff;
+  --bad: #a3271f;
+  --ok: #2e6b47;
+  --focus: #c0281b;
+  color: var(--ink);
+  color-scheme: light;
+}
+
+/* The line it hangs from, and the two clips. */
+:root[data-design="darkroom"] .reading::before {
+  content: "";
+  position: absolute;
+  top: -1.6rem;
+  left: -0.5rem;
+  right: -0.5rem;
+  height: 2.4rem;
+  background:
+    linear-gradient(var(--clip), var(--clip)) 9% 0 / 0.9rem 2.4rem no-repeat,
+    linear-gradient(var(--clip), var(--clip)) 91% 0 / 0.9rem 2.4rem no-repeat,
+    linear-gradient(var(--wire), var(--wire)) 0 0.55rem / 100% 2px no-repeat;
+  pointer-events: none;
+}
+
+:root[data-design="darkroom"] .prose {
+  font-family: var(--font-read);
+  font-size: 1.15rem;
+  line-height: 1.68;
+}
+
+:root[data-design="darkroom"] .prose :is(h2, h3, h4) {
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+:root[data-design="darkroom"] .prose blockquote {
+  border-left: 0;
+  padding-left: 1.25rem;
+  color: var(--print-soft);
+  font-style: italic;
+}
+
+:root[data-design="darkroom"] .prose :is(pre, code) {
+  font-size: 0.85em;
+}
+
+:root[data-design="darkroom"] .prose pre {
+  border-color: var(--print-rule);
+  background: #f3ece2;
+  color: var(--print-ink);
+}
+
+:root[data-design="darkroom"] .prose hr {
+  border-top-color: var(--print-rule);
+}
+
+:root[data-design="darkroom"] .prose img {
+  border: 0.45rem solid #fff;
+  box-shadow: 0 0 0 1px var(--print-rule);
+}
+
+:root[data-design="darkroom"] .facts {
+  border-color: var(--rule);
+  background: var(--surface);
+}
+
+:root[data-design="darkroom"] .facts dt {
+  color: var(--ink-soft);
+  font-family: var(--font-edge);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+:root[data-design="darkroom"] .toc-list a[aria-current="location"] {
+  border-left-color: var(--safelight-line);
+}
+
+/* Collections: each icon on a frame of film in its hue. */
+:root[data-design="darkroom"] .collection-chip {
+  border-radius: 2px;
+  background: var(--film);
+  box-shadow: none;
+  color: hsl(var(--hue, 30) 95% 72%);
+}
+
+:root[data-design="darkroom"] .collection-name {
+  font-family: var(--font-read);
+  font-weight: 500;
+  text-decoration-color: var(--rule);
+}
+
+:root[data-design="darkroom"] a.collection-name:hover {
+  color: var(--ink);
+  text-decoration-color: var(--safelight-line);
+}
+
+:root[data-design="darkroom"] .saved-texts,
+:root[data-design="darkroom"] .notice {
+  background: var(--surface);
+}
+
+:root[data-design="darkroom"] .file-picker-zone {
+  border: 1.5px dashed var(--rule);
+  background: var(--surface);
+  transition: border-color 160ms ease, transform 180ms var(--ease-out);
+}
+
+:root[data-design="darkroom"] .file-picker-zone:hover,
+:root[data-design="darkroom"] .file-picker-zone[data-over] {
+  border-color: var(--accent);
+  box-shadow: none;
+}
+
+:root[data-design="darkroom"] .file-picker-icon {
+  border-radius: 2px;
+  background: var(--film);
+  box-shadow: none;
+  color: #f2a35f;
+}
+
+:root[data-design="darkroom"] .file-picker-zone[data-chosen] .file-picker-icon {
+  background: var(--film);
+  color: #8fcf9f;
+}
+
+:root[data-design="darkroom"] :is(.lede, .add-section-lede) {
+  color: var(--ink-soft);
+}
+
+/* The phone: the same, with what globals.css restates there. */
+@media (max-width: 760px) {
+  :root[data-design="darkroom"] .page-title {
+    font-size: 2.2rem;
+  }
+
+  :root[data-design="darkroom"] .article-title {
+    font-size: 2rem;
+  }
+
+  :root[data-design="darkroom"] .nav a[aria-current="page"] {
+    text-decoration: none;
+    background: var(--surface);
+    box-shadow: inset 0 -2px 0 var(--safelight-line);
+  }
+
+  :root[data-design="darkroom"] .reading {
+    margin-inline: -0.35rem;
+    padding: 1.75rem 1.1rem 2.25rem;
+  }
+
+  :root[data-design="darkroom"] .prose {
+    font-size: 1.08rem;
+  }
+
+  :root[data-design="darkroom"] .folder-title {
+    font-size: 1.3rem;
+  }
+}
+
+/* Where nothing hovers, no loupe waits on a tap. */
+@media (hover: none) {
+  :root[data-design="darkroom"] .folder-sheets li::before,
+  :root[data-design="darkroom"] .folder-title::before,
+  :root[data-design="darkroom"] .folder-title::after {
+    display: none;
+  }
+
+  :root[data-design="darkroom"] .folder:is(:hover, :focus-within) .folder-sheets li:is(:hover, :focus-within) .folder-sheet {
+    transform: none;
+  }
+}

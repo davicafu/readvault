@@ -1,0 +1,1235 @@
+/* The "riso" design. Every rule is scoped to :root[data-design="riso"].
+ *
+ * A risograph zine: uncoated cream stock printed in spot inks, fluorescent
+ * pink, yellow and blue, each pass laid down a little off register. Blue is
+ * the key ink that prints the text; pink and yellow print the colour fields.
+ * On the home the collections are zine covers on a rack: each cover is a
+ * field of one ink, its name set huge and chunky (Bricolage Grotesque) at
+ * the top, a halftone sun in the middle, its latest titles as the contents.
+ *
+ * Inks: a collection's hue picks the ink its cover prints in, by thirds of
+ * the wheel: reds and purples print pink, yellows and greens print yellow,
+ * cyans and blues print blue. Type on a field is the key ink printed over it,
+ * so its colour is the two inks multiplied (blue on pink is a deep violet,
+ * blue on yellow a dark olive); on the blue field the type is knocked out to
+ * the stock. Real overprint (mix-blend-mode: multiply) is used only on layers
+ * that never move: the halftone suns, the pink bands under the headlines and
+ * the wordmark's plate.
+ *
+ * Dark: the same zine printed on black stock. The blue becomes aqua, every
+ * ink is light, and type on a field is knocked out to the black.
+ *
+ * Motion: only transform and opacity move (clip-path is not composited in
+ * Chromium 150), every animation ends, and no layer that blends moves. The
+ * home's entrance is one sequence, the press run: the pink rule under the
+ * header slides into register, the headline slides in under its static pink
+ * band, then cover by cover the ink field feeds in from the left and the key
+ * plate (name, sun mark, count) drops into register over it. Hover floods a
+ * cover with the second ink, fed in from the left like the drum, knocks its
+ * type out and lets the field slip further off register.
+ */
+
+/* Tokens */
+
+:root[data-design="riso"] {
+  /* The inks. */
+  --pink: #ff48b0;
+  --yellow: #ffe800;
+  --blue: #2e4d9b;
+
+  /* The key ink over each field (the two inks multiplied), and the stock
+     showing through where type is knocked out. */
+  --on-pink: #2b1465;
+  --on-yellow: #2e4600;
+  --on-blue: #f5f0e6;
+  /* The second pass that floods a cover on hover, and the dots of its
+     halftone sun, per field. */
+  --flood-pink: #2b1465;
+  --flood-yellow: #2e4600;
+  --flood-blue: #2b1465;
+  --dot-pink: var(--blue);
+  --dot-yellow: var(--blue);
+  --dot-blue: var(--pink);
+  --on-flood: #f5f0e6;
+
+  --paper: #f5f0e6;
+  --surface: #fbf8f1;
+  --ink: var(--blue);
+  --ink-soft: #4b65aa;
+  --rule: #b9c2db;
+  --accent: var(--blue);
+  --accent-ink: #f5f0e6;
+  --ok: #1f6b45;
+  --warn: #7a5200;
+  --bad: #b0233a;
+  --focus: #2b1465;
+  /* The ink of the long text: the blue printed at full density. */
+  --prose: #253f80;
+
+  /* How far the pink pass sits off the blue one. */
+  --mis-x: 0.3rem;
+  --mis-y: 0.22rem;
+  /* A screen of dots at 45 degrees, in --dot of the element that uses it. */
+  --dot-r: 1.5px;
+  --dot-gap: 6px;
+
+  --font-ui: var(--font-riso), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-riso), "Helvetica Neue", Arial, sans-serif;
+
+  --radius: 0px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-feed: cubic-bezier(0.65, 0, 0.2, 1);
+
+  --masthead-bg: var(--paper);
+  --glass-rule: var(--blue);
+  --search-fill: var(--surface);
+
+  scrollbar-color: var(--ink-soft) var(--paper);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-design="riso"] {
+    --blue: #5ec8e5;
+
+    --on-pink: #17151a;
+    --on-yellow: #17151a;
+    --on-blue: #17151a;
+    --flood-pink: var(--yellow);
+    --flood-yellow: var(--pink);
+    --flood-blue: var(--pink);
+    --dot-pink: #17151a;
+    --dot-yellow: #17151a;
+    --dot-blue: #17151a;
+    --on-flood: #17151a;
+
+    --paper: #17151a;
+    --surface: #211e25;
+    --ink: #eee8dd;
+    --ink-soft: #b9b2a7;
+    --rule: #3e3a44;
+    --accent: var(--blue);
+    --accent-ink: #17151a;
+    --ok: #7cc4a0;
+    --warn: #e2b562;
+    --bad: #ff8fa3;
+    --focus: var(--yellow);
+    --prose: #e6e0d5;
+
+    --glass-rule: var(--ink);
+    color-scheme: dark;
+  }
+}
+
+/* A collection's ink. Declared where --hue is set (hueStyle), so each
+   element resolves its own: --s is the third of the wheel the hue falls in
+   (0 pink, 1 yellow, 2 blue), and each ink's weight is 1 or 0. Without
+   round() and mod() the field falls back to pink. */
+:root[data-design="riso"] :is(
+    .folder,
+    .entry-collection,
+    .recent-collection,
+    .collection-hero,
+    .collection-hop a,
+    .collection-chip,
+    .header-search-chip
+  ) {
+  --s: mod(round(calc(var(--hue, 330) / 120)), 3);
+  --wy: clamp(0, min(var(--s), 2 - var(--s)), 1);
+  --wb: clamp(0, var(--s) - 1, 1);
+  --field: color-mix(in srgb, var(--blue) calc(var(--wb, 0) * 100%), color-mix(in srgb, var(--yellow) calc(var(--wy, 0) * 100%), var(--pink)));
+  --on-field: color-mix(in srgb, var(--on-blue) calc(var(--wb, 0) * 100%), color-mix(in srgb, var(--on-yellow) calc(var(--wy, 0) * 100%), var(--on-pink)));
+  --flood: color-mix(in srgb, var(--flood-blue) calc(var(--wb, 0) * 100%), color-mix(in srgb, var(--flood-yellow) calc(var(--wy, 0) * 100%), var(--flood-pink)));
+  --dot: color-mix(in srgb, var(--dot-blue) calc(var(--wb, 0) * 100%), color-mix(in srgb, var(--dot-yellow) calc(var(--wy, 0) * 100%), var(--dot-pink)));
+}
+
+/* Frame */
+
+:root[data-design="riso"] body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-stretch: 100%;
+}
+
+/* No aurora and no grain: the stock is flat, the texture is in the dots. */
+:root[data-design="riso"] .backdrop,
+:root[data-design="riso"] body::before {
+  display: none;
+}
+
+:root[data-design="riso"] ::selection {
+  background: var(--pink);
+  color: #17151a;
+}
+
+:root[data-design="riso"] :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+:root[data-design="riso"] :is(input, textarea) {
+  caret-color: var(--pink);
+}
+
+:root[data-design="riso"] a:hover {
+  color: var(--ink);
+  text-decoration-color: var(--pink);
+}
+
+:root[data-design="riso"] :is(h1, h2, h3) {
+  font-family: var(--font-display);
+}
+
+/* Big type is allowed past the page's edge; the page clips it without
+   becoming a scroll container, so sticky columns keep working. */
+:root[data-design="riso"] .page {
+  overflow-x: clip;
+  animation: none;
+}
+
+/* Header: flat stock over a blue rule, with the pink pass under it. */
+:root[data-design="riso"] .masthead {
+  border-bottom: 0;
+  background: var(--paper);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-design="riso"] .masthead::before,
+:root[data-design="riso"] .masthead::after {
+  content: "";
+  position: absolute;
+  height: 3px;
+  pointer-events: none;
+}
+
+:root[data-design="riso"] .masthead::after {
+  inset: auto 0 0;
+  background: var(--blue);
+}
+
+/* The pink pass, off register by a few pixels and fed in from the left. */
+:root[data-design="riso"] .masthead::before {
+  inset: auto var(--mis-x) calc(var(--mis-y) * -1) 0;
+  background: var(--pink);
+  animation: riso-feed 700ms var(--ease-feed) backwards;
+}
+
+/* The name in heavy narrow type, the key ink over a pink plate that sits off
+   register; where they overlap they multiply into violet. */
+:root[data-design="riso"] .wordmark {
+  position: relative;
+  isolation: isolate;
+  padding: 0 0.15rem;
+  color: var(--blue);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+:root[data-design="riso"] .wordmark::after {
+  content: "";
+  position: absolute;
+  inset: 0.6em -0.12em -0.1em 0.3em;
+  background: var(--pink);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+:root[data-design="riso"] .wordmark:hover {
+  color: var(--blue);
+}
+
+:root[data-design="riso"] .nav a {
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 0.28em;
+}
+
+:root[data-design="riso"] .nav a:hover,
+:root[data-design="riso"] .nav a[aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline 0.2em var(--pink);
+  text-decoration-skip-ink: none;
+}
+
+:root[data-design="riso"] .nav-icon {
+  opacity: 1;
+}
+
+:root[data-design="riso"] .header-search {
+  border: 2px solid var(--blue);
+  border-radius: 0;
+  transition: none;
+}
+
+:root[data-design="riso"] .header-search:focus-within {
+  border-color: var(--focus);
+  box-shadow: none;
+  outline: 1px solid var(--focus);
+}
+
+:root[data-design="riso"] .header-search-icon {
+  stroke: var(--ink);
+}
+
+:root[data-design="riso"] .header-search-key {
+  border-color: var(--ink-soft);
+  border-radius: 0;
+  font-family: var(--font-ui);
+}
+
+:root[data-design="riso"] .header-search-chip {
+  border-radius: 0;
+  background: var(--field);
+  color: var(--on-field);
+}
+
+@media (max-width: 760px) {
+  /* globals.css lets the header scroll away on a phone; relative keeps it
+     scrolling away and still holds its rules. */
+  :root[data-design="riso"] .masthead {
+    position: relative;
+  }
+
+  :root[data-design="riso"] .nav a {
+    border-radius: 0;
+    font-weight: 600;
+  }
+
+  :root[data-design="riso"] .nav a[aria-current="page"] {
+    background: var(--blue);
+    color: var(--paper);
+    text-decoration: none;
+  }
+}
+
+/* Type */
+
+/* Titles: the key ink with the pink pass printed off register under it. */
+:root[data-design="riso"] .page-title,
+:root[data-design="riso"] .article-title {
+  color: var(--blue);
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 1.4rem + 4.2vw, 5.25rem);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+  text-shadow: 0.045em 0.035em 0 var(--pink);
+  text-wrap: balance;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+:root[data-design="riso"] .lede {
+  color: var(--ink);
+  font-size: 1.125rem;
+}
+
+:root[data-design="riso"] .fine-print a {
+  font-weight: 600;
+}
+
+/* Controls: square and printed in the key ink. */
+
+:root[data-design="riso"] .button {
+  border-width: 2px;
+  border-radius: 0;
+  font-weight: 700;
+}
+
+:root[data-design="riso"] .button:hover {
+  border-color: var(--on-pink);
+  background: var(--on-pink);
+  color: var(--on-blue);
+  filter: none;
+}
+
+:root[data-design="riso"] .button-quiet {
+  border-color: var(--blue);
+  background: transparent;
+  color: var(--ink);
+}
+
+:root[data-design="riso"] .button-quiet:hover {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--accent-ink);
+}
+
+:root[data-design="riso"] .button-danger {
+  border-color: var(--bad);
+  background: transparent;
+  color: var(--bad);
+}
+
+:root[data-design="riso"] .button-danger:hover:not([disabled]) {
+  border-color: var(--bad);
+  background: var(--bad);
+  color: var(--paper);
+}
+
+:root[data-design="riso"] .button[disabled]:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:root[data-design="riso"] :is(.input, .select, .tag-input) {
+  border: 2px solid var(--blue);
+  border-radius: 0;
+}
+
+:root[data-design="riso"] :is(.input, .select):focus-visible {
+  border-color: var(--focus);
+}
+
+:root[data-design="riso"] .field-label {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+:root[data-design="riso"] .sort-links {
+  gap: 0;
+  padding: 0;
+  border: 2px solid var(--blue);
+  border-radius: 0;
+  background: transparent;
+}
+
+:root[data-design="riso"] .sort-links a {
+  border-radius: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+:root[data-design="riso"] .sort-links a:hover {
+  text-decoration: underline 0.18em var(--pink);
+}
+
+:root[data-design="riso"] .sort-links a[aria-current="true"] {
+  background: var(--blue);
+  color: var(--accent-ink);
+}
+
+:root[data-design="riso"] .tag {
+  border: 2px solid var(--blue);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+:root[data-design="riso"] a.tag:hover {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--accent-ink);
+}
+
+:root[data-design="riso"] a.tag:hover :is(.tag-icon, .tag-count) {
+  color: var(--accent-ink);
+}
+
+:root[data-design="riso"] .tag-icon {
+  color: var(--ink);
+}
+
+:root[data-design="riso"] .tag-count {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+/* Placeholders while a page loads: a still screen of dots, no shimmer. */
+:root[data-design="riso"] .skeleton {
+  --dot: var(--rule);
+  border-radius: 0;
+  background:
+    radial-gradient(circle, var(--dot) var(--dot-r), transparent calc(var(--dot-r) + 0.6px)) 0 0 / var(--dot-gap) var(--dot-gap),
+    radial-gradient(circle, var(--dot) var(--dot-r), transparent calc(var(--dot-r) + 0.6px)) calc(var(--dot-gap) / 2) calc(var(--dot-gap) / 2) / var(--dot-gap) var(--dot-gap);
+  animation: none;
+}
+
+/* No scroll reveal: it leaves animations running and parts half
+   transparent. Only the home's covers make an entrance. */
+:root[data-design="riso"] :is(.entry, .recent-item, .tag-cloud li, .collection-row, .folder, .prose > *) {
+  animation: none;
+}
+
+/* Front page */
+
+:root[data-design="riso"] .browse-section {
+  margin-top: 4rem;
+}
+
+:root[data-design="riso"] .browse-section:first-of-type {
+  margin-top: 0.75rem;
+}
+
+:root[data-design="riso"] .browse-head {
+  position: relative;
+  isolation: isolate;
+  anchor-scope: --riso-head;
+  align-items: last baseline;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+  font-size: clamp(3rem, 1.2rem + 6.4vw, 7rem);
+}
+
+:root[data-design="riso"] .browse-head h2 {
+  margin-left: -0.03em;
+  color: var(--blue);
+  font-size: 1em;
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  anchor-name: --riso-head;
+  animation: riso-register 750ms var(--ease-out) 120ms backwards;
+}
+
+/* The pink band printed over the headline's lower half; it multiplies with
+   the blue it crosses. It never moves: the headline slides in under it. It
+   spans the headline's own width (anchored to its layout box, which the
+   slide does not change), or a fixed length where anchors are missing. */
+:root[data-design="riso"] .browse-head::after {
+  content: "";
+  position: absolute;
+  position-anchor: --riso-head;
+  left: -0.06em;
+  bottom: 0.02em;
+  z-index: 1;
+  width: min(100%, 3.2em);
+  height: 0.34em;
+  background: var(--pink);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+@supports (anchor-name: --a) {
+  :root[data-design="riso"] .browse-head::after {
+    left: calc(anchor(left) - 0.06em);
+    width: calc(anchor-size(width) + 0.14em);
+  }
+}
+
+:root[data-design="riso"] .browse-head a {
+  position: relative;
+  z-index: 2;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: underline 0.18em var(--pink);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.2em;
+}
+
+/* The collections: zine covers on a rack. */
+:root[data-design="riso"] .shelf-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 2rem 1.5rem;
+}
+
+:root[data-design="riso"] .folder {
+  /* Where the sun rises: just above three lines of contents. */
+  --horizon: 6.4rem;
+  container-type: inline-size;
+  height: auto;
+  min-height: 22rem;
+  aspect-ratio: 5 / 8;
+  /* The field may sit off register past the cover's edge, but nothing slides
+     in from outside it. */
+  overflow: clip;
+  overflow-clip-margin: 0.75rem;
+  color: var(--on-field);
+  transform: none;
+  transition: color 0s linear 120ms;
+}
+
+:root[data-design="riso"] .folder:is(:hover, :focus-within) {
+  transform: none;
+  color: var(--on-flood);
+}
+
+:root[data-design="riso"] .folder:has(.folder-front:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 0.85rem;
+}
+
+/* The ink field, one pass off register, fed in from the left. */
+:root[data-design="riso"] .folder-back {
+  inset: 0;
+  z-index: 0;
+  border-radius: 0;
+  background: var(--field);
+  transform: translate(var(--mis-x), var(--mis-y));
+  transition: transform 320ms var(--ease-out);
+  animation: riso-feed 650ms var(--ease-feed) backwards;
+  animation-delay: calc(200ms + min(var(--i, 0), 8) * 60ms);
+}
+
+:root[data-design="riso"] .folder-back::before {
+  display: none;
+}
+
+:root[data-design="riso"] .folder:is(:hover, :focus-within) .folder-back {
+  transform: translate(calc(var(--mis-x) * 2.2), calc(var(--mis-y) * 2.2));
+}
+
+/* The second ink, fed over the whole cover on hover. */
+:root[data-design="riso"] .folder-dust {
+  inset: 0;
+  z-index: 1;
+  border-radius: 0;
+  background: var(--flood);
+  opacity: 1;
+  -webkit-mask: none;
+  mask: none;
+  /* Waits past the clip margin, out of sight. */
+  transform: translateX(calc(-100% - 1rem));
+  transition: transform 300ms var(--ease-feed);
+  animation: none;
+}
+
+:root[data-design="riso"] .folder:is(:hover, :focus-within) .folder-dust {
+  transform: none;
+}
+
+/* The halftone sun rising over the contents: a screen of dots in the key
+   ink, printed first and never moved, so the field feeds in under it and
+   the dots multiply with it. */
+:root[data-design="riso"] .folder-glow {
+  inset: auto auto var(--horizon) 6%;
+  z-index: 2;
+  width: 88%;
+  height: auto;
+  aspect-ratio: 2;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background:
+    radial-gradient(circle, var(--dot) var(--dot-r), transparent calc(var(--dot-r) + 0.6px)) 0 0 / var(--dot-gap) var(--dot-gap),
+    radial-gradient(circle, var(--dot) var(--dot-r), transparent calc(var(--dot-r) + 0.6px)) calc(var(--dot-gap) / 2) calc(var(--dot-gap) / 2) / var(--dot-gap) var(--dot-gap);
+  filter: none;
+  opacity: 1;
+  mix-blend-mode: multiply;
+  transform: none;
+  transition: none;
+  animation: none;
+}
+
+:root[data-design="riso"] .folder-icon {
+  display: none;
+}
+
+/* The key plate: name, mark and count, dropped into register over the
+   field. The whole cover is its link. */
+:root[data-design="riso"] .folder-front {
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  overflow: visible;
+  padding: 1rem 1rem 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  transform: none;
+  transition: none;
+  animation: riso-key 600ms var(--ease-out) backwards;
+  animation-delay: calc(480ms + min(var(--i, 0), 8) * 60ms);
+}
+
+:root[data-design="riso"] .folder-front:hover {
+  color: inherit;
+}
+
+:root[data-design="riso"] .folder-front:focus-visible {
+  outline: none;
+}
+
+:root[data-design="riso"] .folder:is(:hover, :focus-within) .folder-front {
+  transform: none;
+}
+
+/* The name, huge, chunky and narrow, as the cover's masthead. */
+:root[data-design="riso"] .folder-title {
+  display: block;
+  margin-left: -0.03em;
+  font-family: var(--font-display);
+  font-size: 17cqi;
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  transition: transform 300ms var(--ease-out);
+}
+
+:root[data-design="riso"] .folder:is(:hover, :focus-within) .folder-title {
+  transform: translate(-0.12rem, -0.1rem);
+}
+
+:root[data-design="riso"] .folder-count {
+  opacity: 1;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The collection's icon, large, in the middle of the sun. */
+:root[data-design="riso"] .folder-mark {
+  top: auto;
+  right: 32%;
+  bottom: calc(var(--horizon) + 0.5rem);
+  width: 36%;
+  height: auto;
+  aspect-ratio: 1;
+  opacity: 1;
+  stroke-width: 1.6;
+  transition: transform 300ms var(--ease-out);
+}
+
+:root[data-design="riso"] .folder:is(:hover, :focus-within) .folder-mark {
+  transform: translate(-0.2rem, -0.15rem);
+}
+
+/* Its latest titles: the contents, at the foot of the cover. */
+:root[data-design="riso"] .folder-sheets {
+  inset: auto 1rem 0.9rem;
+  z-index: 4;
+  height: auto;
+  animation: none;
+}
+
+:root[data-design="riso"] .folder-sheets li {
+  position: static;
+  inset: auto;
+  border-top: 2px solid currentColor;
+  animation: riso-key 500ms var(--ease-out) backwards;
+  animation-delay: calc(620ms + min(var(--i, 0), 8) * 60ms + var(--j, 0) * 60ms);
+}
+
+:root[data-design="riso"] .folder-sheet {
+  height: auto;
+  padding: 0.25rem 0 0.3rem;
+  overflow: hidden;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: none;
+  transition: none;
+}
+
+:root[data-design="riso"] .folder-sheet:hover {
+  color: inherit;
+  text-decoration: underline 2px;
+}
+
+:root[data-design="riso"] .folder-sheet:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+:root[data-design="riso"] .folder:is(:hover, :focus-within) .folder-sheet {
+  transform: none;
+}
+
+:root[data-design="riso"] .shelf-card-empty {
+  border: 3px solid var(--blue);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Recently added: a printed list in three columns under two-ink rules. */
+:root[data-design="riso"] .recent-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1.75rem 1.5rem;
+}
+
+:root[data-design="riso"] .recent-item {
+  gap: 0.35rem;
+  padding-top: 0.75rem;
+  border-top: 3px solid var(--blue);
+  background: linear-gradient(var(--pink), var(--pink)) var(--mis-x) var(--mis-y) / 100% 3px no-repeat;
+}
+
+:root[data-design="riso"] .recent-source {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+:root[data-design="riso"] .recent-title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 750;
+  font-stretch: 85%;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+:root[data-design="riso"] .recent-title:hover {
+  text-decoration: underline 0.18em var(--pink);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.12em;
+}
+
+:root[data-design="riso"] .recent-collection {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+:root[data-design="riso"] :is(.recent-collection, .collection-hop a)::before {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 0;
+  background: var(--field);
+  vertical-align: -0.05em;
+}
+
+/* Library: a printed list on dotted rules. */
+
+:root[data-design="riso"] .shelf {
+  border-top: 3px solid var(--blue);
+}
+
+:root[data-design="riso"] .entry {
+  --dot: var(--blue);
+  border-bottom: 0;
+  background: radial-gradient(circle, var(--dot) 1.2px, transparent 1.8px) 0 100% / 5px 5px repeat-x;
+}
+
+:root[data-design="riso"] .entry-body {
+  gap: 0.5rem;
+  padding-block: 1rem 1.15rem;
+}
+
+:root[data-design="riso"] .entry-title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 750;
+  font-stretch: 82%;
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+}
+
+:root[data-design="riso"] .entry-title:hover {
+  color: var(--ink);
+  text-decoration: underline 0.2em var(--pink);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.1em;
+}
+
+:root[data-design="riso"] .entry-untitled {
+  color: var(--ink-soft);
+}
+
+:root[data-design="riso"] .entry-facts {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+:root[data-design="riso"] .entry-collection {
+  padding: 0.1rem 0.5rem 0.1rem 0.4rem;
+  border-radius: 0;
+  background: var(--field);
+  color: var(--on-field);
+  font-weight: 700;
+}
+
+:root[data-design="riso"] .entry-collection:hover {
+  background: var(--flood);
+  color: var(--on-flood);
+}
+
+:root[data-design="riso"] .side-panel h2 {
+  color: var(--ink);
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-stretch: 78%;
+}
+
+:root[data-design="riso"] .side-panel-head {
+  padding-bottom: 0.35rem;
+  border-bottom: 3px solid var(--blue);
+}
+
+:root[data-design="riso"] .side-panel li a {
+  border-radius: 0;
+}
+
+:root[data-design="riso"] .side-panel li a:hover {
+  background: color-mix(in srgb, var(--pink) 22%, transparent);
+}
+
+:root[data-design="riso"] .side-panel li a[aria-current="true"] {
+  background: var(--blue);
+  color: var(--accent-ink);
+}
+
+:root[data-design="riso"] :is(.side-panel-icon, .side-panel-count) {
+  opacity: 1;
+}
+
+/* An open collection: a full field of its ink with a halftone sun, its name
+   set huge in the key ink. */
+:root[data-design="riso"] .collection-hero {
+  position: relative;
+  isolation: isolate;
+  margin-bottom: 2rem;
+  padding: 1rem 1.25rem 1.1rem;
+  overflow: hidden;
+  border-bottom: 0;
+  background: var(--field);
+  color: var(--on-field);
+}
+
+:root[data-design="riso"] .collection-hero::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  right: -6%;
+  z-index: -1;
+  width: min(26rem, 60%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--dot) var(--dot-r), transparent calc(var(--dot-r) + 0.6px)) 0 0 / var(--dot-gap) var(--dot-gap),
+    radial-gradient(circle, var(--dot) var(--dot-r), transparent calc(var(--dot-r) + 0.6px)) calc(var(--dot-gap) / 2) calc(var(--dot-gap) / 2) / var(--dot-gap) var(--dot-gap);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+:root[data-design="riso"] .collection-hero :is(a, .fine-print) {
+  color: inherit;
+}
+
+:root[data-design="riso"] .collection-hero .page-title {
+  margin: 0.5rem 0 0;
+  color: inherit;
+  text-shadow: none;
+}
+
+:root[data-design="riso"] .collection-hero-count {
+  margin-top: 0.6rem;
+  color: inherit;
+  font-weight: 700;
+}
+
+:root[data-design="riso"] .collection-hop a {
+  border: 2px solid var(--on-field);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+:root[data-design="riso"] .collection-hop a:hover {
+  border-color: var(--on-field);
+  background: var(--on-field);
+  color: var(--field);
+}
+
+:root[data-design="riso"] .collection-hop .tag-count {
+  color: inherit;
+}
+
+:root[data-design="riso"] .collection-hop a::before {
+  outline: 1px solid var(--ink);
+}
+
+/* Article: a printed headline over a quiet text column. */
+:root[data-design="riso"] .article-main > .fine-print {
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 3px solid var(--blue);
+}
+
+:root[data-design="riso"] .article-title {
+  margin-left: -0.03em;
+  font-size: clamp(2.4rem, 1.3rem + 3.6vw, 4.75rem);
+}
+
+:root[data-design="riso"] .article-link {
+  font-weight: 700;
+  text-decoration-color: var(--pink);
+  text-decoration-thickness: 0.18em;
+}
+
+:root[data-design="riso"] .reading {
+  border-top: 3px solid var(--blue);
+}
+
+:root[data-design="riso"] .prose {
+  color: var(--prose);
+  font-family: var(--font-read);
+  font-size: 1.125rem;
+  line-height: 1.72;
+}
+
+:root[data-design="riso"] .prose :is(h2, h3, h4, h5, h6) {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 82%;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+:root[data-design="riso"] .prose h2 {
+  font-size: 2rem;
+}
+
+:root[data-design="riso"] .prose a {
+  color: inherit;
+  text-decoration-color: var(--pink);
+  text-decoration-thickness: 0.14em;
+}
+
+:root[data-design="riso"] .prose blockquote {
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 0;
+  background: linear-gradient(var(--pink), var(--pink)) 0 0 / 4px 100% no-repeat;
+  color: var(--ink);
+  font-size: 1.2rem;
+  font-style: italic;
+}
+
+:root[data-design="riso"] .prose pre {
+  border: 0;
+  background: color-mix(in srgb, var(--blue) 9%, var(--paper));
+}
+
+:root[data-design="riso"] .reading-progress {
+  height: 5px;
+}
+
+:root[data-design="riso"] .reading-progress-bar {
+  background: var(--pink);
+  opacity: 1;
+}
+
+:root[data-design="riso"] .toc-title {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+:root[data-design="riso"] .toc-list {
+  border-left: 2px solid var(--blue);
+}
+
+:root[data-design="riso"] .toc-list a {
+  margin-left: -2px;
+  border-left-width: 4px;
+}
+
+:root[data-design="riso"] .toc-list a[aria-current="location"] {
+  border-left-color: var(--pink);
+}
+
+:root[data-design="riso"] .facts {
+  padding: 0.75rem 0 0;
+  border: 0;
+  border-top: 3px solid var(--blue);
+  border-radius: 0;
+  background: transparent;
+}
+
+:root[data-design="riso"] .facts dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+:root[data-design="riso"] :is(.saved-texts, .editor-panel) {
+  border-radius: 0;
+}
+
+:root[data-design="riso"] .saved-texts {
+  border: 0;
+  border-top: 3px solid var(--blue);
+  background: transparent;
+  padding-inline: 0;
+}
+
+/* Collections and Add articles */
+
+:root[data-design="riso"] .collection-list {
+  border-top: 3px solid var(--blue);
+}
+
+:root[data-design="riso"] .collection-row {
+  --dot: var(--blue);
+  border-bottom: 0;
+  background: radial-gradient(circle, var(--dot) 1.2px, transparent 1.8px) 0 100% / 5px 5px repeat-x;
+}
+
+:root[data-design="riso"] .collection-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 750;
+  font-stretch: 82%;
+  line-height: 1.1;
+}
+
+:root[data-design="riso"] .collection-chip {
+  border-radius: 0;
+  background: var(--field);
+  color: var(--on-field);
+  box-shadow: none;
+  transition: none;
+}
+
+:root[data-design="riso"] .icon-button {
+  border-radius: 0;
+}
+
+:root[data-design="riso"] :is(.add-section h2, .saved-texts h2) {
+  color: var(--ink);
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-stretch: 80%;
+}
+
+:root[data-design="riso"] .page-head {
+  gap: 1rem;
+}
+
+/* Square every pill and badge, as the rest of the zine. */
+:root[data-design="riso"] :is(.filter-tabs button, .editor-hint, .suggestion, .badge, .bell-button, .design-menu > button, .file-picker-zone, .dropzone) {
+  border-radius: 0;
+}
+
+:root[data-design="riso"] .file-picker-zone {
+  border: 2px dashed var(--blue);
+  background: transparent;
+  transition: none;
+}
+
+:root[data-design="riso"] .file-picker-zone:hover,
+:root[data-design="riso"] .file-picker-zone[data-over] {
+  border-style: solid;
+  border-color: var(--blue);
+  box-shadow: none;
+  transform: none;
+}
+
+:root[data-design="riso"] .file-picker-zone[data-chosen] {
+  border-color: var(--ok);
+}
+
+:root[data-design="riso"] .file-picker-icon,
+:root[data-design="riso"] .file-picker-zone[data-chosen] .file-picker-icon {
+  border-radius: 0;
+  background: var(--blue);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+
+:root[data-design="riso"] .file-picker-zone[data-chosen] .file-picker-icon {
+  background: var(--ok);
+  color: var(--paper);
+}
+
+/* Header menus */
+
+:root[data-design="riso"] :is(.bell-panel, .design-panel, .header-search-menu) {
+  border: 2px solid var(--blue);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-design="riso"] .design-option {
+  border-radius: 0;
+}
+
+:root[data-design="riso"] .design-option:hover,
+:root[data-design="riso"] .design-option:has(input:checked) {
+  background: color-mix(in srgb, var(--pink) 22%, transparent);
+}
+
+/* Responsive */
+
+@media (max-width: 560px) {
+  :root[data-design="riso"] .shelf-grid {
+    gap: 1.5rem;
+  }
+
+  :root[data-design="riso"] .folder {
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+  }
+
+  :root[data-design="riso"] .folder-title {
+    font-size: 15cqi;
+  }
+
+  :root[data-design="riso"] .browse-section {
+    margin-top: 3rem;
+  }
+
+  :root[data-design="riso"] .entry-title {
+    font-size: 1.3rem;
+  }
+}
+
+/* Entrances. All fill backwards, so each element is its own resting style
+   once its animation ends (and under reduced motion, where globals.css
+   turns every animation off). */
+
+/* Held until the first frame is on screen (layout.tsx), so none of it plays
+   unseen. */
+@media (scripting: enabled) {
+  :root[data-design="riso"]:not([data-painted]) :is(.page, .page *),
+  :root[data-design="riso"]:not([data-painted]) .masthead::before {
+    animation-play-state: paused;
+  }
+}
+
+/* globals.css stops every animation under reduced motion, but not those of
+   pseudo-elements. */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-design="riso"] .masthead::before {
+    animation: none;
+  }
+}
+
+/* An ink pass fed through the drum from the left. */
+@keyframes riso-feed {
+  from {
+    transform: translateX(calc(-100% - 1rem));
+  }
+}
+
+/* A plate dropping into register from off to the right. */
+@keyframes riso-key {
+  from {
+    opacity: 0;
+    transform: translate(0.9rem, -0.45rem);
+  }
+}
+
+/* The headline sliding in under its band. */
+@keyframes riso-register {
+  from {
+    opacity: 0;
+    transform: translateX(-0.5em);
+  }
+}

@@ -1,0 +1,1273 @@
+/* The "focus" design. It builds on the reading queue structure
+   (data-layout="queue", see ../queue/design.css); every rule here is scoped to
+   :root[data-design="focus"].
+
+   A reading room: pale stone paper by day, the green glass of a library lamp
+   for what you act on, a deep green-black by night. One centered column; what
+   sits beside the text (the contents, the collections and tags, the facts)
+   is set small and soft in the margins, still one click away.
+
+   The lamp is the one effect: a pool of warm light that comes on over the
+   top of the queue and over the article you open, faint on paper, plain to
+   see at night. It is a still gradient that only fades in.
+
+   Motion moves transform and opacity only, never in a loop: the home's
+   queue settles in once, lists rise as they scroll and finish as soon as a
+   row is in full view, and rows lift a sheet under the pointer.
+
+   Source Serif 4 sets what people read, Public Sans what they operate. */
+
+:root[data-design="focus"] {
+  --paper: #f1f2ed;
+  --surface: #f9faf6;
+  --ink: #1b221e;
+  --ink-soft: #535d56;
+  --rule: #d9ddd3;
+  --rule-strong: #b6beb1;
+  --accent: #2b6347;
+  --accent-ink: #ffffff;
+  --accent-wash: rgb(43 99 71 / 0.08);
+  --ok: #3b6a2c;
+  --warn: #7a5200;
+  --bad: #a3271f;
+  --focus: #2a5fb0;
+  --grain-opacity: 0;
+
+  /* The lamp's light and the shadow of a lifted sheet. */
+  --lamp: rgb(255 250 232 / 0.95);
+  --lamp-edge: rgb(255 250 232 / 0);
+  --lift: 0 12px 28px -20px rgb(27 34 30 / 0.45);
+
+  --font-read: var(--font-focus-serif), Georgia, "Times New Roman", serif;
+  --font-ui: var(--font-focus-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* A tight 1.2 scale for what people operate. */
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.2rem;
+  --step-2: 1.44rem;
+  --step-3: 2.1rem;
+
+  /* The column: about 66 characters of the text at its reading size. */
+  --measure: 40rem;
+  --column: 42rem;
+  --radius: 6px;
+
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: light;
+}
+
+/* Night: green-black paper, ink a little warm so it does not glare, the
+   accent the pale green of lit lamp glass, the light itself amber. */
+@media (prefers-color-scheme: dark) {
+  :root[data-design="focus"] {
+    --paper: #101411;
+    --surface: #171c18;
+    --ink: #e3e7df;
+    --ink-soft: #a3ada4;
+    --rule: #262e28;
+    --rule-strong: #3c4740;
+    --accent: #9ccfae;
+    --accent-ink: #0d1a12;
+    --accent-wash: rgb(156 207 174 / 0.1);
+    --ok: #a5d18f;
+    --warn: #e2b562;
+    --bad: #f0928b;
+    --focus: #8fb4f0;
+    --lamp: rgb(222 186 116 / 0.15);
+    --lamp-edge: rgb(222 186 116 / 0);
+    --lift: 0 14px 30px -18px rgb(0 0 0 / 0.7);
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-design="focus"] body {
+  font-feature-settings: "kern";
+  text-rendering: optimizeLegibility;
+}
+
+:root[data-design="focus"] ::selection {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  color: var(--ink);
+}
+
+:root[data-design="focus"] :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Header: quiet chrome. A thin band on the paper, the menu in soft ink, the
+   search an outline that fills in only when used. */
+:root[data-design="focus"] .masthead {
+  border-bottom-color: color-mix(in srgb, var(--rule) 70%, transparent);
+}
+
+:root[data-design="focus"] .masthead-inner {
+  padding-block: 0.65rem;
+}
+
+:root[data-design="focus"] .wordmark {
+  font-family: var(--font-read);
+  font-size: 1.3rem;
+  font-weight: 600;
+  font-variation-settings: "opsz" 32;
+  letter-spacing: -0.01em;
+}
+
+:root[data-design="focus"] .header-search {
+  background: transparent;
+  border-color: var(--rule);
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+:root[data-design="focus"] .header-search:hover {
+  border-color: var(--rule-strong);
+}
+
+:root[data-design="focus"] .header-search:focus-within {
+  background: var(--surface);
+}
+
+:root[data-design="focus"] .nav {
+  gap: 1.1rem;
+}
+
+:root[data-design="focus"] .nav a {
+  font-size: 0.9375rem;
+}
+
+:root[data-design="focus"] .nav-icon {
+  opacity: 0.7;
+}
+
+/* The page you are on: ink and a lamp-green line under it. */
+:root[data-design="focus"] .nav a[aria-current="page"],
+:root[data-design="focus"]:has(.library, .article, .reading) .nav a[href="/articles"],
+:root[data-design="focus"]:has(.collection-list, .collection-form) .nav a[href="/collections"],
+:root[data-design="focus"]:has(.add-section) .nav a[href="/add"] {
+  font-weight: 600;
+  text-decoration-thickness: 1.5px;
+}
+
+/* One column for every page; the library and the article widen the page
+   only to give their margins room. */
+:root[data-design="focus"] .page {
+  max-width: calc(var(--column) + 2rem);
+  padding-top: 3rem;
+}
+
+:root[data-design="focus"] .page:has(.library),
+:root[data-design="focus"] .page:has(.article) {
+  max-width: 82rem;
+}
+
+:root[data-design="focus"] .page-head {
+  margin-bottom: 2rem;
+}
+
+:root[data-design="focus"] :is(.page-title, .article-title, .queue-head h2) {
+  font-family: var(--font-read);
+  font-weight: 600;
+  font-variation-settings: "opsz" 48;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+:root[data-design="focus"] .lede,
+:root[data-design="focus"] .add-section-lede {
+  line-height: 1.6;
+}
+
+/* Counts line up in columns wherever they stand. */
+:root[data-design="focus"] :is(.tag-count, .side-panel-count, .queue-shelf-count, .collection-hero-count) {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Controls: one shape, the lamp green only for the action that matters. A
+   pressed button gives a little under the finger. */
+:root[data-design="focus"] .button {
+  min-height: 2.5rem;
+  font-weight: 600;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    color 150ms ease-out,
+    transform 120ms ease-out;
+}
+
+:root[data-design="focus"] .button:hover {
+  filter: none;
+  background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+  border-color: color-mix(in srgb, var(--accent) 88%, var(--ink));
+}
+
+:root[data-design="focus"] .button:active {
+  transform: translateY(1px);
+}
+
+:root[data-design="focus"] .button-quiet,
+:root[data-design="focus"] .button-quiet:hover {
+  background: transparent;
+  color: var(--ink);
+}
+
+:root[data-design="focus"] .button-quiet {
+  border-color: var(--rule-strong);
+}
+
+:root[data-design="focus"] .button-quiet:hover {
+  border-color: var(--ink-soft);
+}
+
+:root[data-design="focus"] .button-danger:hover {
+  background: color-mix(in srgb, var(--bad) 88%, var(--ink));
+  border-color: color-mix(in srgb, var(--bad) 88%, var(--ink));
+}
+
+:root[data-design="focus"] :is(.input, .select) {
+  background: var(--surface);
+  border-color: var(--rule-strong);
+}
+
+/* The read/unread and order switches: words, the chosen one on a soft
+   green wash instead of a solid pill. */
+:root[data-design="focus"] .sort-links {
+  border-color: var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+}
+
+:root[data-design="focus"] .sort-links a {
+  border-radius: calc(var(--radius) - 2px);
+}
+
+:root[data-design="focus"] .sort-links a[aria-current="true"] {
+  background: var(--accent-wash);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Front page: the queue alone in the column under the lamp, everything
+   else after it. */
+:root[data-design="focus"] .queue-home {
+  gap: 5rem;
+}
+
+/* The lamp: a still pool of warm light over the head of the queue. */
+:root[data-design="focus"] .queue {
+  position: relative;
+  isolation: isolate;
+}
+
+:root[data-design="focus"] .queue::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -7rem;
+  left: calc(50% - min(34rem, 50vw));
+  width: min(68rem, 100vw);
+  height: 34rem;
+  background: radial-gradient(ellipse 50% 50% at 50% 42%, var(--lamp), var(--lamp-edge));
+  pointer-events: none;
+}
+
+/* "Unread · 489": the word set large, the number in lamp green, both on
+   one baseline over a ruled line that draws itself in. */
+:root[data-design="focus"] .queue-head {
+  position: relative;
+  padding-bottom: 1.1rem;
+  border-bottom: 0;
+}
+
+:root[data-design="focus"] .queue-head::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--ink);
+  transform-origin: 0 50%;
+}
+
+:root[data-design="focus"] .queue-head h2 {
+  font-size: 3rem;
+  font-weight: 600;
+  font-variation-settings: "opsz" 60;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+:root[data-design="focus"] .queue-count {
+  color: var(--accent);
+  font-weight: 400;
+  font-variation-settings: "opsz" 60;
+  letter-spacing: -0.02em;
+}
+
+:root[data-design="focus"] .queue-all {
+  font-size: var(--step--1);
+}
+
+/* The numbered queue: the order is the point, so the numbers are folios in
+   italic serif; the first one, what to read next, stands larger in green. */
+:root[data-design="focus"] .queue-item {
+  isolation: isolate;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  row-gap: 0.45rem;
+  padding-block: 1.35rem;
+  border-bottom-color: color-mix(in srgb, var(--rule) 80%, transparent);
+}
+
+:root[data-design="focus"] .queue-item::before {
+  padding-top: 0.2rem;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+  font-style: italic;
+  font-variation-settings: "opsz" 16;
+  font-variant-numeric: tabular-nums oldstyle-nums;
+  transition: color 200ms ease-out, transform 300ms var(--settle);
+}
+
+:root[data-design="focus"] .queue-title {
+  font-size: 1.3rem;
+  font-weight: 500;
+  font-variation-settings: "opsz" 24;
+  line-height: 1.3;
+  transition: transform 300ms var(--settle);
+}
+
+:root[data-design="focus"] .queue-meta {
+  gap: 0.2rem 1.1rem;
+  font-variant-numeric: lining-nums;
+}
+
+:root[data-design="focus"] .queue-item:first-child {
+  padding-block: 2rem 1.85rem;
+}
+
+:root[data-design="focus"] .queue-item:first-child .queue-title {
+  font-size: 1.95rem;
+  font-weight: 600;
+  font-variation-settings: "opsz" 48;
+  letter-spacing: -0.02em;
+  line-height: 1.16;
+}
+
+:root[data-design="focus"] .queue-item:first-child::before {
+  padding-top: 0.1rem;
+  color: var(--accent);
+  font-size: 2.1rem;
+  font-variation-settings: "opsz" 48;
+  line-height: 1;
+}
+
+/* Under the pointer a row lifts a sheet of paper under itself; the title
+   leans in and the folio turns green. The sheet only fades and settles. */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-design="focus"] .queue-item::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 -0.85rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--lift);
+    opacity: 0;
+    transform: translateY(3px) scale(0.99);
+    transition: opacity 220ms ease-out, transform 320ms var(--settle);
+  }
+
+  :root[data-design="focus"] .queue-item:hover::after {
+    opacity: 1;
+    transform: none;
+  }
+
+  :root[data-design="focus"] .queue-item:hover .queue-title {
+    transform: translateX(4px);
+  }
+
+  :root[data-design="focus"] .queue-item:hover::before {
+    color: var(--accent);
+    transform: translateX(2px);
+  }
+}
+
+:root[data-design="focus"] .queue-second,
+:root[data-design="focus"] .queue-aside {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.75rem;
+}
+
+:root[data-design="focus"] .queue-section-head {
+  border-bottom-color: var(--rule-strong);
+}
+
+:root[data-design="focus"] .queue-section-head h2 {
+  font-size: 1.45rem;
+  font-weight: 600;
+  font-variation-settings: "opsz" 32;
+  letter-spacing: -0.015em;
+}
+
+:root[data-design="focus"] .queue-shelves {
+  column-gap: 2.5rem;
+}
+
+:root[data-design="focus"] .queue-shelf {
+  border-bottom-color: color-mix(in srgb, var(--rule) 80%, transparent);
+}
+
+:root[data-design="focus"] .queue-shelf-icon {
+  color: hsl(var(--hue, 210) 40% 38%);
+}
+
+:root[data-design="focus"] .queue-recent li {
+  border-bottom-color: color-mix(in srgb, var(--rule) 80%, transparent);
+}
+
+:root[data-design="focus"] .queue-recent-title {
+  font-weight: 500;
+  font-variation-settings: "opsz" 20;
+}
+
+:root[data-design="focus"] .tag {
+  transition: border-color 150ms ease-out, color 150ms ease-out;
+}
+
+/* Library: the results in the column, the collections and tags small and
+   soft in the right margin. */
+:root[data-design="focus"] .library {
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--column)) minmax(0, 1fr);
+  gap: 2rem 3rem;
+}
+
+:root[data-design="focus"] .library-results {
+  grid-column: 2;
+}
+
+:root[data-design="focus"] .library-side {
+  grid-column: 3;
+  width: min(100%, 14rem);
+  gap: 2.25rem;
+}
+
+/* Above the results, the controls and filters line up with the column. */
+:root[data-design="focus"] .page:has(.library) > :not(.library) {
+  max-width: var(--column);
+  margin-inline: auto;
+}
+
+:root[data-design="focus"] .page:has(.library) > :is(.list-controls, .active-filters) {
+  width: 100%;
+}
+
+:root[data-design="focus"] .side-panel {
+  color: var(--ink-soft);
+}
+
+:root[data-design="focus"] .side-panel h2 {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+:root[data-design="focus"] .side-panel li a {
+  padding-block: 0.25rem;
+  color: var(--ink-soft);
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+:root[data-design="focus"] .side-panel li a:hover {
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+:root[data-design="focus"] .side-panel li a[aria-current="true"] {
+  background: var(--accent-wash);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+:root[data-design="focus"] .side-panel-icon {
+  opacity: 0.6;
+}
+
+:root[data-design="focus"] .shelf {
+  border-top-color: var(--ink);
+}
+
+/* A library row: the title in the reading face, one quiet line of facts,
+   the tags small and outlined so the title keeps the weight. */
+:root[data-design="focus"] .entry {
+  isolation: isolate;
+  border-bottom-color: color-mix(in srgb, var(--rule) 80%, transparent);
+}
+
+:root[data-design="focus"] .entry-body {
+  gap: 0.5rem;
+  padding-block: 1.25rem;
+}
+
+:root[data-design="focus"] .entry-title {
+  justify-self: start;
+  font-size: 1.25rem;
+  font-weight: 500;
+  font-variation-settings: "opsz" 24;
+  line-height: 1.3;
+  text-wrap: pretty;
+  transition: transform 300ms var(--settle);
+}
+
+:root[data-design="focus"] .entry-title:hover {
+  text-decoration-thickness: 1.5px;
+}
+
+:root[data-design="focus"] .entry-facts {
+  gap: 0.35rem 1.1rem;
+  font-variant-numeric: lining-nums;
+}
+
+:root[data-design="focus"] .entry-collection {
+  padding-block: 0.05rem;
+  background: hsl(var(--hue, 210) 45% 50% / 0.12);
+  color: hsl(var(--hue, 210) 55% 30%);
+}
+
+:root[data-design="focus"] .entry-collection:hover {
+  background: hsl(var(--hue, 210) 45% 50% / 0.2);
+  color: hsl(var(--hue, 210) 60% 24%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-design="focus"] .entry-collection {
+    background: hsl(var(--hue, 210) 40% 60% / 0.14);
+    color: hsl(var(--hue, 210) 55% 78%);
+  }
+
+  :root[data-design="focus"] .entry-collection:hover {
+    background: hsl(var(--hue, 210) 40% 60% / 0.22);
+    color: hsl(var(--hue, 210) 60% 86%);
+  }
+}
+
+:root[data-design="focus"] .entry .tag {
+  border-color: var(--rule);
+  background: transparent;
+  font-size: 0.8125rem;
+}
+
+/* The same sheet as the queue's: in the library it lights the row from
+   inside, and the title leans in. Wide pointers only, so a phone's rows
+   keep their edge for the swipe. */
+@media (hover: hover) and (pointer: fine) {
+  /* The rows reach past the column by the sheet's margin; their rules
+     stay on the column. */
+  :root[data-design="focus"] .shelf {
+    margin-inline: -0.85rem;
+    border-top: 0;
+    background: linear-gradient(var(--ink), var(--ink)) 0.85rem 0 / calc(100% - 1.7rem) 1px no-repeat;
+  }
+
+  :root[data-design="focus"] .entry {
+    border-bottom: 0;
+    background: linear-gradient(var(--rule), var(--rule)) 0.85rem 100% / calc(100% - 1.7rem) 1px no-repeat;
+  }
+
+  :root[data-design="focus"] .entry-body {
+    padding-inline: 0.85rem;
+  }
+
+  :root[data-design="focus"] .entry::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--surface);
+    opacity: 0;
+    transition: opacity 220ms ease-out;
+  }
+
+  :root[data-design="focus"] .entry:hover::after {
+    opacity: 1;
+  }
+
+  :root[data-design="focus"] .entry:hover .entry-title {
+    transform: translateX(4px);
+  }
+}
+
+:root[data-design="focus"] .collection-hero {
+  border-bottom-width: 2px;
+}
+
+/* Collections and Add articles: the column is the page. */
+:root[data-design="focus"] .collection-list {
+  max-width: none;
+}
+
+:root[data-design="focus"] .collection-row {
+  border-bottom-color: color-mix(in srgb, var(--rule) 80%, transparent);
+}
+
+:root[data-design="focus"] .collection-name {
+  font-weight: 500;
+}
+
+:root[data-design="focus"] :is(.file-picker-zone, .facts, .notice) {
+  border-radius: var(--radius);
+}
+
+/* The article: the text alone in the middle of the screen. The contents sit
+   in the left margin close to the text, the facts come after the text as
+   its colophon. */
+:root[data-design="focus"] .article,
+:root[data-design="focus"] .article-with-toc {
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--column)) minmax(0, 1fr);
+  grid-template-areas:
+    "toc main ."
+    "toc facts .";
+  gap: 0 4rem;
+}
+
+:root[data-design="focus"] .article > .article-main {
+  grid-area: main;
+}
+
+:root[data-design="focus"] .article > .facts {
+  grid-area: facts;
+}
+
+:root[data-design="focus"] .article > .toc {
+  grid-area: toc;
+  justify-self: end;
+  width: min(100%, 13rem);
+}
+
+:root[data-design="focus"] .page:has(.article-with-toc),
+:root[data-design="focus"] body:has(.article-with-toc) .masthead-inner {
+  max-width: var(--wide);
+}
+
+:root[data-design="focus"] .page:has(.article) {
+  max-width: 82rem;
+}
+
+/* The contents rail: a hairline, the sections in soft ink, the one you are
+   reading in ink with a green mark on the line. */
+:root[data-design="focus"] .toc {
+  color: var(--ink-soft);
+}
+
+:root[data-design="focus"] .toc-title {
+  margin-bottom: 0.9rem;
+  color: var(--ink);
+}
+
+:root[data-design="focus"] .toc-list {
+  gap: 0;
+  border-left-color: var(--rule);
+}
+
+:root[data-design="focus"] .toc-list a {
+  padding: 0.32rem 0.5rem 0.32rem calc(0.8rem + var(--depth, 0) * 0.6rem);
+  font-size: 0.8125rem;
+  line-height: 1.38;
+  text-wrap: pretty;
+  transition: color 200ms ease-out, border-color 200ms ease-out;
+}
+
+:root[data-design="focus"] .toc-list a[aria-current="location"] {
+  border-left-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The lamp over the article: the same light as the home's. */
+:root[data-design="focus"] .article-main {
+  position: relative;
+  isolation: isolate;
+}
+
+:root[data-design="focus"] .article-main::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -8rem;
+  left: calc(50% - min(32rem, 50vw));
+  width: min(64rem, 100vw);
+  height: 30rem;
+  background: radial-gradient(ellipse 50% 50% at 50% 40%, var(--lamp), var(--lamp-edge));
+  pointer-events: none;
+}
+
+:root[data-design="focus"] .article-main > .fine-print:first-child {
+  margin: 0 0 1.1rem;
+}
+
+:root[data-design="focus"] .article-title {
+  font-size: 2.9rem;
+  font-variation-settings: "opsz" 60;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+:root[data-design="focus"] .article-actions {
+  margin-top: 1.4rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  font-variant-numeric: lining-nums;
+}
+
+:root[data-design="focus"] .article-link {
+  color: var(--accent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+:root[data-design="focus"] .article-link:hover {
+  text-decoration-color: currentColor;
+}
+
+:root[data-design="focus"] .editor-panel {
+  margin-top: 2rem;
+  border-top-color: color-mix(in srgb, var(--rule) 80%, transparent);
+}
+
+:root[data-design="focus"] .editor-panel > summary h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+:root[data-design="focus"] .editor-panel > summary:hover h2 {
+  color: var(--ink);
+}
+
+:root[data-design="focus"] .reading {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top-color: color-mix(in srgb, var(--rule) 80%, transparent);
+}
+
+:root[data-design="focus"] .reading-head {
+  color: var(--ink-soft);
+  font-variant-numeric: lining-nums;
+}
+
+/* The text. Source Serif at its text optical size, about 66 characters a
+   line, generous leading, nothing moving while you read. */
+:root[data-design="focus"] .prose {
+  margin-top: 1.75rem;
+  color: var(--ink);
+  font-size: 1.1875rem;
+  font-optical-sizing: auto;
+  line-height: 1.72;
+  hanging-punctuation: first;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+:root[data-design="focus"] .prose > * {
+  animation: none;
+}
+
+:root[data-design="focus"] .prose > * + * {
+  margin-top: 1.05em;
+}
+
+/* Headings: more room above than below, so each one belongs to the text
+   after it; a short green rule over each section heading. */
+:root[data-design="focus"] .prose :is(h2, h3, h4, h5, h6) {
+  margin-top: 2.4em;
+  margin-bottom: -0.4em;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+:root[data-design="focus"] .prose h2 {
+  font-size: 1.6rem;
+  font-variation-settings: "opsz" 36;
+}
+
+:root[data-design="focus"] .prose h2::before {
+  content: "";
+  display: block;
+  width: 2rem;
+  height: 2px;
+  margin-bottom: 0.85em;
+  background: var(--accent);
+}
+
+:root[data-design="focus"] .prose :is(h3, h4) {
+  font-size: 1.32rem;
+  font-variation-settings: "opsz" 28;
+}
+
+/* The smallest headings never drop below the text: they change face
+   instead, to the interface sans, small and firm. */
+:root[data-design="focus"] .prose :is(h5, h6) {
+  margin-top: 2em;
+  margin-bottom: -0.55em;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+:root[data-design="focus"] .prose :is(h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+:root[data-design="focus"] .prose a {
+  color: var(--accent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 150ms ease-out;
+}
+
+:root[data-design="focus"] .prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+:root[data-design="focus"] .prose strong {
+  font-weight: 650;
+}
+
+/* A quotation is set in, in italic, with its opening mark hung in the
+   margin in lamp green: no bar beside it. */
+:root[data-design="focus"] .prose blockquote {
+  position: relative;
+  margin-inline: 1.5em;
+  padding: 0;
+  border: 0;
+  color: color-mix(in srgb, var(--ink) 78%, var(--paper));
+  font-size: 1.06em;
+  font-style: italic;
+  font-variation-settings: "opsz" 28;
+  line-height: 1.6;
+}
+
+:root[data-design="focus"] .prose blockquote::before {
+  content: "\201C";
+  position: absolute;
+  top: -0.12em;
+  left: -0.62em;
+  color: var(--accent);
+  font-size: 2.4em;
+  font-style: normal;
+  line-height: 1;
+  opacity: 0.55;
+}
+
+/* Code: a sheet of the surface for blocks, a soft tint for words in the
+   text; neither takes the old-style figures of the prose. */
+:root[data-design="focus"] .prose :is(pre, code, kbd, samp) {
+  font-variant-numeric: normal;
+}
+
+:root[data-design="focus"] .prose :not(pre) > code {
+  padding: 0.08em 0.34em;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  font-size: 0.84em;
+}
+
+:root[data-design="focus"] .prose pre {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+:root[data-design="focus"] .prose img {
+  border-radius: 4px;
+}
+
+:root[data-design="focus"] .prose figcaption {
+  margin-top: 0.6em;
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+
+:root[data-design="focus"] .prose hr {
+  width: 6rem;
+  margin: 2.75em auto;
+  border-top-color: var(--rule-strong);
+}
+
+:root[data-design="focus"] .prose li::marker {
+  color: var(--ink-soft);
+}
+
+:root[data-design="focus"] .prose li + li {
+  margin-top: 0.35em;
+}
+
+:root[data-design="focus"] .prose table {
+  font-size: 0.95rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Reading progress: a green line whose leading end is the brightest, with
+   a faint light falling under it. The line is scaled by the script; the
+   light is part of it, so it costs nothing more. */
+:root[data-design="focus"] .reading-progress {
+  height: 2px;
+}
+
+:root[data-design="focus"] .reading-progress-bar {
+  position: relative;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 20%, transparent),
+    var(--accent) 78%,
+    color-mix(in srgb, var(--accent) 65%, var(--paper))
+  );
+  opacity: 1;
+}
+
+:root[data-design="focus"] .reading-progress-bar::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 10px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--accent) 16%, transparent),
+    color-mix(in srgb, var(--accent) 0%, transparent)
+  );
+}
+
+/* The facts after the text: a colophon in two columns, no box. */
+:root[data-design="focus"] .facts {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem 2rem;
+  margin-top: 4.5rem;
+  padding: 1.5rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--rule-strong);
+  border-radius: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  font-variant-numeric: lining-nums;
+}
+
+:root[data-design="focus"] .facts dd {
+  color: var(--ink);
+}
+
+/* Motion. The home's entrance: the head rises, its rule draws, the lamp
+   comes on, then the queue settles in one row after another, each folio a
+   beat after its title. It plays once; the default state is the finished
+   one, so with reduced motion nothing waits or hides. */
+@keyframes focus-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.9rem);
+  }
+}
+
+@keyframes focus-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes focus-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes focus-folio {
+  from {
+    opacity: 0;
+    transform: translateX(-0.6rem);
+  }
+}
+
+:root[data-design="focus"] .page:has(.queue-home) {
+  animation: none;
+}
+
+:root[data-design="focus"] .queue-head h2 {
+  animation: focus-rise 700ms var(--settle) backwards;
+}
+
+:root[data-design="focus"] .queue-head::after {
+  animation: focus-draw 1000ms var(--settle) 120ms backwards;
+}
+
+:root[data-design="focus"] .queue-all {
+  animation: focus-fade 500ms ease-out 450ms backwards;
+}
+
+:root[data-design="focus"] .queue::before {
+  animation: focus-fade 1400ms ease-out 150ms backwards;
+}
+
+:root[data-design="focus"] .queue-item {
+  --i: 7;
+}
+
+:root[data-design="focus"] .queue-item:nth-child(1) { --i: 0; }
+:root[data-design="focus"] .queue-item:nth-child(2) { --i: 1; }
+:root[data-design="focus"] .queue-item:nth-child(3) { --i: 2; }
+:root[data-design="focus"] .queue-item:nth-child(4) { --i: 3; }
+:root[data-design="focus"] .queue-item:nth-child(5) { --i: 4; }
+:root[data-design="focus"] .queue-item:nth-child(6) { --i: 5; }
+:root[data-design="focus"] .queue-item:nth-child(7) { --i: 6; }
+
+:root[data-design="focus"] :is(.queue-title, .queue-meta) {
+  animation: focus-rise 750ms var(--settle) backwards;
+  animation-delay: calc(280ms + var(--i) * 75ms);
+}
+
+:root[data-design="focus"] .queue-meta {
+  animation-delay: calc(340ms + var(--i) * 75ms);
+}
+
+:root[data-design="focus"] .queue-item::before {
+  animation: focus-folio 650ms var(--settle) backwards;
+  animation-delay: calc(400ms + var(--i) * 75ms);
+}
+
+:root[data-design="focus"] .queue-second {
+  animation: focus-rise 800ms var(--settle) 850ms backwards;
+}
+
+/* The article page: the lamp comes on as the page opens. */
+:root[data-design="focus"] .article-main::before {
+  animation: focus-fade 1400ms ease-out 100ms backwards;
+}
+
+/* Scroll reveal for the queue and the library: rows rise a little as they
+   come in and are finished by the time the whole row is on screen, so
+   nothing in full view is left half faded. Scoped twice to win over the
+   reading queue layout's softer reveal. */
+@keyframes focus-reveal {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  :root[data-design="focus"][data-layout] :is(
+      .queue-item,
+      .queue-shelf,
+      .queue-recent li,
+      .entry,
+      .recent-item,
+      .tag-cloud li,
+      .collection-row,
+      .folder
+    ) {
+    animation: focus-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+}
+
+/* Narrower than the column and both margins: the contents fold into a quiet
+   line above the text, as on a phone. */
+@media (max-width: 1180px) {
+  :root[data-design="focus"] .article,
+  :root[data-design="focus"] .article-with-toc {
+    grid-template-columns: minmax(0, var(--column));
+    grid-template-areas:
+      "toc"
+      "main"
+      "facts";
+    justify-content: center;
+  }
+
+  :root[data-design="focus"] .article > .toc {
+    position: static;
+    justify-self: stretch;
+    width: auto;
+    max-height: none;
+    margin-bottom: 2rem;
+    padding: 0.7rem 0;
+    border: 0;
+    border-block: 1px solid color-mix(in srgb, var(--rule) 80%, transparent);
+    border-radius: 0;
+    background: none;
+  }
+
+  :root[data-design="focus"] .toc-title {
+    margin: 0;
+  }
+
+  :root[data-design="focus"] .toc-heading {
+    display: none;
+  }
+
+  :root[data-design="focus"] .toc-toggle {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  :root[data-design="focus"] .toc-toggle::after {
+    content: "+";
+  }
+
+  :root[data-design="focus"] .toc-toggle[aria-expanded="true"]::after {
+    content: "\2212";
+  }
+
+  :root[data-design="focus"] .toc[data-open="false"] .toc-list {
+    display: none;
+  }
+
+  :root[data-design="focus"] .toc-list {
+    margin-top: 0.75rem;
+  }
+
+  /* The library's panels move under the results. */
+  :root[data-design="focus"] .library {
+    grid-template-columns: minmax(0, var(--column));
+    justify-content: center;
+  }
+
+  :root[data-design="focus"] .library-results,
+  :root[data-design="focus"] .library-side {
+    grid-column: 1;
+  }
+
+  :root[data-design="focus"] .library-side {
+    position: static;
+    width: auto;
+    max-height: none;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 2rem 3rem;
+  }
+}
+
+@media (max-width: 760px) {
+  :root[data-design="focus"] .page {
+    padding-top: 2rem;
+  }
+
+  :root[data-design="focus"] .nav a {
+    font-size: 0.75rem;
+  }
+
+  :root[data-design="focus"] .queue-home {
+    gap: 3.5rem;
+  }
+
+  :root[data-design="focus"] .queue-head h2 {
+    font-size: 2.25rem;
+  }
+
+  :root[data-design="focus"] .queue-item {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    padding-block: 1.1rem;
+  }
+
+  :root[data-design="focus"] .queue-title {
+    font-size: 1.15rem;
+  }
+
+  :root[data-design="focus"] .queue-item:first-child {
+    padding-block: 1.5rem 1.4rem;
+  }
+
+  :root[data-design="focus"] .queue-item:first-child .queue-title {
+    font-size: 1.5rem;
+  }
+
+  :root[data-design="focus"] .queue-item:first-child::before {
+    font-size: 1.6rem;
+  }
+
+  :root[data-design="focus"] .entry-title {
+    font-size: 1.15rem;
+  }
+
+  :root[data-design="focus"] .article-title {
+    font-size: 2rem;
+    line-height: 1.12;
+  }
+
+  :root[data-design="focus"] .prose {
+    margin-top: 2rem;
+    font-size: 1.0938rem;
+    line-height: 1.68;
+  }
+
+  :root[data-design="focus"] .prose blockquote {
+    margin-inline: 1.1em 0;
+  }
+
+  :root[data-design="focus"] .prose blockquote::before {
+    left: -0.55em;
+    font-size: 1.9em;
+  }
+
+  :root[data-design="focus"] .prose h2 {
+    font-size: 1.4rem;
+  }
+
+  :root[data-design="focus"] .prose pre {
+    padding: 0.85rem 0.9rem;
+    font-size: 0.8rem;
+  }
+
+  :root[data-design="focus"] .facts {
+    margin-top: 3rem;
+  }
+}
+
+/* Reduced motion: the global rule stops every animation and transition on
+   elements, and every element here already rests in its finished state.
+   That rule does not reach pseudo-elements, so the folios, the head's rule
+   and the lamp are stopped here. The hover sheet still appears, without
+   moving. */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-design="focus"] :is(.queue, .queue-item, .article-main)::before,
+  :root[data-design="focus"] .queue-head::after {
+    animation: none;
+    transition: none;
+  }
+
+  :root[data-design="focus"] .queue-item::after {
+    transition: opacity 150ms ease-out;
+  }
+
+  :root[data-design="focus"] :is(.queue-item, .entry):hover :is(.queue-title, .entry-title),
+  :root[data-design="focus"] .queue-item:hover::before {
+    transform: none;
+  }
+
+  :root[data-design="focus"] .queue-item::after {
+    transform: none;
+  }
+
+  :root[data-design="focus"] .button:active {
+    transform: none;
+  }
+}

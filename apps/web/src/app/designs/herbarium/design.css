@@ -1,0 +1,1192 @@
+/* The "herbarium" design. Every rule is scoped to :root[data-design="herbarium"].
+
+   The world: a natural history herbarium's workroom. Specimens pressed and
+   mounted on heavy white rag sheets, held down with gummed linen tape, a
+   typed determination label in the lower right corner, a scale bar and a
+   colour bar at the top as on a digitised sheet, the curator's accession
+   notes written in blue-black ink on a slip. The bench is covered with grey
+   drying blotter. At night, the sheets lie in an open steel cabinet drawer
+   under one lamp.
+
+   Home: each collection is a specimen sheet; its icon, drawn large and fine,
+   is the pressed specimen, tinted by the collection's --hue, and its label
+   gives the name and the count. Pointing at a sheet, or tabbing into it,
+   lifts it off the bench with a tilt, and the accession slip under it slides
+   out with the latest titles in the curator's hand. Library: the accession
+   register, a ruled ledger page. Article: a printed monograph page.
+
+   Motion: one authored moment, the sheets laid on the bench one after
+   another and their tape strips pressed on, then the lift answering a
+   pointer or focus. Only transform and opacity move; nothing loops, nothing
+   waits for the scroll, and every resting style is the finished one, so a
+   skipped animation (reduced motion) hides nothing. */
+
+/* Tokens: the workroom by day. */
+:root[data-design="herbarium"] {
+  /* The bench's grey blotter, the white rag of the sheets, carbon ink. */
+  --paper: #d6d8d1;
+  --surface: #f6f6f1;
+  --ink: #1b201c;
+  --ink-soft: #464e48;
+  --rule: #b3b9ae;
+  /* The registrar's blue-black ink: links, actions, the curator's hand. */
+  --accent: #26398a;
+  --accent-ink: #ffffff;
+  --ok: #2b6a45;
+  --warn: #7a5200;
+  --bad: #a3271f;
+  --focus: #c4420f;
+
+  /* Specimen sheets keep their paper in both schemes. */
+  --sheet: #fbfbf7;
+  --sheet-edge: #c3c6bb;
+  --sheet-ink: #1b201c;
+  --sheet-soft: #4c534d;
+  --label: #ffffff;
+  --label-edge: #8d9488;
+  --tape: #ebe5d2;
+  --tape-thread: rgb(120 104 70 / 0.07);
+  --slip: #eef1f5;
+  --slip-rule: #c9d3e3;
+  --hand: #26398a;
+  /* The pressed specimen: the collection's hue, dried and darkened. */
+  --plant-s: 36%;
+  --plant-l: 29%;
+  /* The ledger: ruled in pale blue, the money columns in red. */
+  --ledger: #fafaf6;
+  --ledger-rule: #cdd8e6;
+  --ledger-red: #b8463b;
+  --shadow: rgb(26 32 28 / 0.32);
+  --shadow-deep: rgb(26 32 28 / 0.42);
+
+  --font-book: var(--font-herb-book), Georgia, "Times New Roman", serif;
+  --font-title: var(--font-herb-title), var(--font-herb-book), Georgia, serif;
+  --font-type: var(--font-herb-type), "Courier New", monospace;
+  --font-hand: var(--font-herb-hand), "Bradley Hand", cursive;
+  --font-read: var(--font-book);
+
+  --radius: 2px;
+  --masthead-bg: var(--surface);
+  --glass: var(--surface);
+  --glass-rule: var(--rule);
+  --search-fill: var(--surface);
+  --grain-opacity: 0;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-lift: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --lay: 110ms;
+
+  color-scheme: light;
+  scrollbar-color: var(--sheet-edge) transparent;
+  caret-color: var(--accent);
+}
+
+/* At night: an open cabinet drawer of dark steel, the sheets under a lamp. */
+@media (prefers-color-scheme: dark) {
+  :root[data-design="herbarium"] {
+    --paper: #131714;
+    --surface: #1b201c;
+    --ink: #e3e6de;
+    --ink-soft: #a4ada3;
+    --rule: #303a32;
+    --accent: #a9b8ff;
+    --accent-ink: #111733;
+    --ok: #86c6a0;
+    --warn: #e2b562;
+    --bad: #f0928b;
+    --focus: #ff9a5c;
+
+    --sheet: #d9d8ce;
+    --sheet-edge: #8f9187;
+    --sheet-ink: #191d1a;
+    --sheet-soft: #434a44;
+    --label: #e9e8df;
+    --label-edge: #6f756c;
+    --tape: #c8c0a8;
+    --tape-thread: rgb(80 68 44 / 0.2);
+    --slip: #cdd3dc;
+    --slip-rule: #a8b5ca;
+    --hand: #1f2f78;
+    --plant-s: 34%;
+    --plant-l: 27%;
+    --ledger: #1a1f1b;
+    --ledger-rule: #2a3442;
+    --ledger-red: #c8665b;
+    --shadow: rgb(0 0 0 / 0.55);
+    --shadow-deep: rgb(0 0 0 / 0.7);
+
+    color-scheme: dark;
+  }
+}
+
+/* The lamp over the drawer: a warm pool at the head of the page. */
+@media (prefers-color-scheme: dark) {
+  :root[data-design="herbarium"] body {
+    background:
+      radial-gradient(80rem 40rem at 35% -6rem, rgb(255 228 184 / 0.07), transparent 70%) no-repeat,
+      var(--paper);
+  }
+}
+
+:root[data-design="herbarium"] ::selection {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--ink);
+}
+
+/* No aurora, no grain, no sparks, no glow: the workroom is lit evenly. */
+:root[data-design="herbarium"] :is(.backdrop, .folder-dust, .folder-glow) {
+  display: none;
+}
+
+:root[data-design="herbarium"] body::before {
+  content: none;
+}
+
+/* Nothing waits for the scroll to show itself. */
+:root[data-design="herbarium"] :is(.entry, .recent-item, .tag-cloud li, .collection-row, .folder, .prose > *) {
+  animation: none;
+}
+
+:root[data-design="herbarium"] :focus-visible {
+  outline-color: var(--focus);
+}
+
+/* Frame: a printed letterhead, paper with a double rule under it. */
+:root[data-design="herbarium"] .masthead {
+  background: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 0;
+  box-shadow:
+    inset 0 -1px 0 var(--rule),
+    inset 0 -4px 0 var(--surface),
+    inset 0 -5px 0 var(--rule);
+}
+
+:root[data-design="herbarium"] .masthead-inner {
+  padding-bottom: calc(0.8rem + 5px);
+}
+
+:root[data-design="herbarium"] .wordmark {
+  font-family: var(--font-title);
+  font-size: 1.85rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+:root[data-design="herbarium"] .header-search {
+  border-color: var(--rule);
+  border-radius: var(--radius);
+}
+
+:root[data-design="herbarium"] .header-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+:root[data-design="herbarium"] :is(
+    .header-search-chip,
+    .header-search-key,
+    .header-search-menu,
+    .header-search-menu li,
+    .header-search-help,
+    .bell-panel,
+    .sort-links,
+    .sort-links a,
+    .tag,
+    .badge,
+    .collection-hop a,
+    .icon-button-tip,
+    .button,
+    .input,
+    .select,
+    .notice,
+    .saved-texts,
+    .file-picker-zone
+  ) {
+  border-radius: var(--radius);
+}
+
+:root[data-design="herbarium"] :is(.nav-icon, .side-panel-icon) {
+  opacity: 1;
+}
+
+:root[data-design="herbarium"] .nav a[aria-current="page"] {
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+:root[data-design="herbarium"] .reading-progress-bar {
+  background: var(--accent);
+  opacity: 1;
+}
+
+/* Headings: Caslon, as a monograph's title page sets them. */
+:root[data-design="herbarium"] .page-title {
+  font-family: var(--font-title);
+  font-size: 3.25rem;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+}
+
+:root[data-design="herbarium"] .browse-head {
+  align-items: last baseline;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+:root[data-design="herbarium"] .browse-head h2 {
+  font-family: var(--font-title);
+  font-size: 2.6rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+:root[data-design="herbarium"] .browse-head a {
+  font-family: var(--font-book);
+  font-style: italic;
+}
+
+:root[data-design="herbarium"] :is(.side-panel h2, .add-section h2, .saved-texts h2, .toc-title) {
+  font-family: var(--font-book);
+  font-weight: 700;
+}
+
+:root[data-design="herbarium"] :is(.add-section h2, .saved-texts h2) {
+  font-family: var(--font-title);
+  font-size: 1.75rem;
+  font-weight: 400;
+}
+
+:root[data-design="herbarium"] :is(.lede, .add-section-lede) {
+  font-family: var(--font-book);
+  font-size: 1.1rem;
+}
+
+/* Controls: square-cut, in the registrar's ink. */
+:root[data-design="herbarium"] .file-picker-icon {
+  border-radius: var(--radius);
+  background: var(--accent);
+  box-shadow: none;
+}
+
+/* The home: specimen sheets laid on the bench. */
+
+:root[data-design="herbarium"] .browse-section:first-child {
+  margin-top: 1.25rem;
+}
+
+:root[data-design="herbarium"] .shelf-card-empty {
+  border: 1px solid var(--sheet-edge);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  color: var(--sheet-ink);
+}
+
+:root[data-design="herbarium"] .shelf-card-empty h3 {
+  font-family: var(--font-title);
+  font-size: var(--step-2);
+  font-weight: 400;
+}
+
+:root[data-design="herbarium"] .shelf-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+  gap: 2.75rem 2.25rem;
+  padding-top: 0.5rem;
+}
+
+/* The sheet: everything on it shares the sheet's box, so a lift moves the
+   paper, the specimen, the label and the slip as one piece. The cell itself
+   never moves, so a pointer near the edge does not lose it. */
+:root[data-design="herbarium"] .folder {
+  --plant: hsl(var(--hue, 150) var(--plant-s) var(--plant-l));
+  --band: hsl(var(--hue, 150) 42% 33%);
+  position: relative;
+  height: auto;
+  aspect-ratio: 5 / 7;
+  transform: none;
+  transition: none;
+}
+
+:root[data-design="herbarium"] .folder:hover,
+:root[data-design="herbarium"] .folder:focus-within {
+  z-index: 5;
+  transform: none;
+}
+
+/* Laid by hand, none of them quite square. */
+:root[data-design="herbarium"] .folder:nth-child(4n + 1) {
+  rotate: -0.9deg;
+}
+
+:root[data-design="herbarium"] .folder:nth-child(4n + 2) {
+  rotate: 0.7deg;
+}
+
+:root[data-design="herbarium"] .folder:nth-child(4n + 3) {
+  rotate: -0.3deg;
+}
+
+:root[data-design="herbarium"] .folder:nth-child(4n) {
+  rotate: 1.1deg;
+}
+
+:root[data-design="herbarium"] .folder:nth-child(5n + 3) {
+  rotate: 0.4deg;
+}
+
+/* Its shadow on the bench, and the deeper one of a lifted sheet (faded in,
+   never animated itself). */
+:root[data-design="herbarium"] .folder::before,
+:root[data-design="herbarium"] .folder::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+:root[data-design="herbarium"] .folder::before {
+  inset: 0;
+  box-shadow:
+    0 1px 1px var(--shadow),
+    0 8px 14px -10px var(--shadow-deep);
+}
+
+:root[data-design="herbarium"] .folder::after {
+  inset: 6% 4% 0;
+  box-shadow: 0 30px 34px -16px var(--shadow-deep);
+  opacity: 0;
+  transition: opacity 240ms ease-in;
+}
+
+:root[data-design="herbarium"] .folder:is(:hover, :focus-within)::after {
+  opacity: 1;
+  transition: opacity 380ms var(--ease-out);
+}
+
+:root[data-design="herbarium"] .folder > :is(.folder-back, .folder-front, .folder-sheets) {
+  transform-origin: 50% 100%;
+  transition: transform 300ms var(--ease-lift);
+}
+
+/* The mounting sheet, with the scale bar and the colour bar of a digitised
+   sheet at its head. */
+:root[data-design="herbarium"] .folder-back {
+  inset: 0;
+  z-index: 1;
+  border: 1px solid var(--sheet-edge);
+  border-radius: 1px;
+  background: var(--sheet);
+}
+
+:root[data-design="herbarium"] .folder-back::before,
+:root[data-design="herbarium"] .folder-back::after {
+  content: "";
+  position: absolute;
+  bottom: auto;
+  left: 7%;
+  border-radius: 0;
+}
+
+/* Scale bar: centimetres, black and white. */
+:root[data-design="herbarium"] .folder-back::before {
+  top: 5.5%;
+  width: 4.5rem;
+  height: 0.3rem;
+  border: 1px solid var(--sheet-ink);
+  background: repeating-linear-gradient(90deg, var(--sheet-ink) 0 0.9rem, var(--sheet) 0.9rem 1.8rem);
+}
+
+/* Colour bar: the specimen's own hue in steps, then black and white. */
+:root[data-design="herbarium"] .folder-back::after {
+  top: calc(5.5% + 0.6rem);
+  width: 4.5rem;
+  height: 0.5rem;
+  background: linear-gradient(
+    90deg,
+    hsl(var(--hue, 150) 40% 22%) 0 16.6%,
+    hsl(var(--hue, 150) 45% 38%) 16.6% 33.3%,
+    hsl(var(--hue, 150) 50% 55%) 33.3% 50%,
+    hsl(var(--hue, 150) 55% 74%) 50% 66.6%,
+    #1b1b1b 66.6% 83.3%,
+    #f2f2ee 83.3%
+  );
+  box-shadow: 0 0 0 1px var(--sheet-edge);
+}
+
+/* Specimen, label and tape; the whole sheet opens the collection. */
+:root[data-design="herbarium"] .folder-front {
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  align-content: end;
+  justify-items: end;
+  gap: 0;
+  padding: 0 7% 7%;
+  overflow: visible;
+  border-radius: 1px;
+  background: none;
+  box-shadow: none;
+  color: var(--sheet-ink);
+}
+
+:root[data-design="herbarium"] .folder-front:hover {
+  color: var(--sheet-ink);
+}
+
+:root[data-design="herbarium"] .folder:is(:hover, :focus-within) .folder-front {
+  transform: none;
+}
+
+:root[data-design="herbarium"] .folder-front:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+:root[data-design="herbarium"] .folder-icon {
+  display: none;
+}
+
+/* The pressed specimen: the collection's icon, large, in a fine dried line
+   with a faint fill where the plant lay flat. */
+:root[data-design="herbarium"] .folder-mark {
+  top: 13%;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: 64%;
+  height: auto;
+  aspect-ratio: 1;
+  margin-left: -32%;
+  color: var(--plant);
+  fill: hsl(var(--hue, 150) 40% 45% / 0.12);
+  opacity: 1;
+  transition: none;
+}
+
+:root[data-design="herbarium"] .folder:is(:hover, :focus-within) .folder-mark {
+  transform: none;
+}
+
+/* A fine pen line at any size, as a botanical drawing's. */
+:root[data-design="herbarium"] .folder-mark :is(path, circle, rect, line, polyline, polygon, ellipse) {
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Two strips of gummed linen tape across the specimen. */
+:root[data-design="herbarium"] .folder-front::before,
+:root[data-design="herbarium"] .folder-front::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 27%;
+  height: 0.72rem;
+  background:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.28), transparent 45%, rgb(0 0 0 / 0.05)),
+    repeating-linear-gradient(90deg, var(--tape-thread) 0 1px, transparent 1px 2px),
+    var(--tape);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.12);
+}
+
+:root[data-design="herbarium"] .folder-front::before {
+  top: 37%;
+  left: 17%;
+  rotate: -16deg;
+}
+
+:root[data-design="herbarium"] .folder-front::after {
+  top: 52%;
+  left: 55%;
+  rotate: 12deg;
+}
+
+/* The determination label, typed, with its printed band in the specimen's
+   colour. The name and the count are two papers that read as one. */
+:root[data-design="herbarium"] :is(.folder-title, .folder-count) {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 12.5rem);
+  background: var(--label);
+  border: 1px solid var(--label-edge);
+  color: var(--sheet-ink);
+  font-family: var(--font-type);
+  letter-spacing: -0.01em;
+}
+
+:root[data-design="herbarium"] .folder-title {
+  display: -webkit-box;
+  overflow: hidden;
+  padding: 0.55rem 0.7rem 0.25rem;
+  border-top: 0.32rem solid var(--band);
+  border-bottom: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+:root[data-design="herbarium"] .folder-count {
+  padding: 0.15rem 0.7rem 0.5rem;
+  border-top: 0;
+  color: var(--sheet-soft);
+  font-size: 0.85rem;
+  opacity: 1;
+}
+
+/* The accession slip under the sheet: the latest titles in the curator's
+   hand, on pale ruled paper. */
+:root[data-design="herbarium"] .folder-sheets {
+  --pitch: 1.45rem;
+  position: absolute;
+  inset: 0 8%;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0;
+  height: auto;
+  margin: 0;
+  padding: 0 0.9rem 0.7rem;
+  border: 1px solid var(--slip-rule);
+  /* Ruled to the hand's line pitch, each rule under a line's baseline. */
+  background:
+    repeating-linear-gradient(
+        to top,
+        transparent 0 0.22rem,
+        var(--slip-rule) 0.22rem calc(0.22rem + 1px),
+        transparent calc(0.22rem + 1px) var(--pitch)
+      )
+      content-box 0 100% / 100% 100% repeat-y,
+    var(--slip);
+  background-origin: content-box, padding-box;
+  background-clip: padding-box;
+  list-style: none;
+}
+
+:root[data-design="herbarium"] .folder-sheets li {
+  position: static;
+  inset: auto;
+  animation: none;
+}
+
+:root[data-design="herbarium"] .folder-sheet {
+  display: -webkit-box;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--hand);
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: var(--pitch);
+  text-decoration: none;
+  transform: none;
+  transition: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+:root[data-design="herbarium"] .folder-sheet:hover {
+  color: var(--hand);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+:root[data-design="herbarium"] .folder-sheets li:hover {
+  z-index: auto;
+}
+
+:root[data-design="herbarium"] .folder:is(:hover, :focus-within) .folder-sheet {
+  transform: none;
+}
+
+:root[data-design="herbarium"] .folder-sheet:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* Where something can point: the sheet lifts off the bench with a tilt and
+   the slip slides out from under it. */
+@media (hover: hover) and (min-width: 521px) {
+  :root[data-design="herbarium"] .folder:is(:hover, :focus-within) > :is(.folder-back, .folder-front) {
+    transform: perspective(1100px) translate3d(0, -0.85rem, 0) rotateX(5deg) rotateY(-5deg) rotate(-1.6deg);
+    transition: transform 460ms var(--ease-lift);
+  }
+
+  :root[data-design="herbarium"] .folder:is(:hover, :focus-within) > .folder-sheets {
+    transform: perspective(1100px) translate3d(0, -0.85rem, 0) rotateX(5deg) rotateY(-5deg) rotate(-1.6deg)
+      translate3d(0.4rem, 10.4rem, 0) rotate(2.6deg);
+    transition: transform 520ms var(--ease-out);
+  }
+
+  /* A pointer crossing the bench does not pull slips out: they wait for it
+     to settle. Leaving, and keyboard focus, do not wait. */
+  :root[data-design="herbarium"] .folder:hover > .folder-sheets {
+    transition-delay: 90ms;
+  }
+
+  :root[data-design="herbarium"] .folder:focus-within > .folder-sheets {
+    transition-delay: 0ms;
+  }
+
+  /* The authored moment: the sheets laid on the bench one after another,
+     lowered from above and turned square as they land; then each sheet's
+     tape strips pressed on. */
+  :root[data-design="herbarium"] .folder > :is(.folder-back, .folder-front, .folder-sheets) {
+    animation: herb-lay 760ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 11) * var(--lay));
+  }
+
+  /* The slip comes down under its sheet, unseen until the sheet is opaque. */
+  :root[data-design="herbarium"] .folder > .folder-sheets {
+    animation-name: herb-lay-under;
+  }
+
+  :root[data-design="herbarium"] .folder::before {
+    animation: herb-shadow 760ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 11) * var(--lay));
+  }
+
+  :root[data-design="herbarium"] .folder-front::before {
+    animation: herb-tape 300ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 11) * var(--lay) + 560ms);
+  }
+
+  :root[data-design="herbarium"] .folder-front::after {
+    animation: herb-tape 300ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 11) * var(--lay) + 660ms);
+  }
+}
+
+@keyframes herb-lay {
+  from {
+    opacity: 0;
+    transform: translate3d(-1.2rem, -2.8rem, 0) rotate(-5deg) scale(1.08);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes herb-lay-under {
+  from {
+    opacity: 0;
+    transform: translate3d(-1.2rem, -2.8rem, 0) rotate(-5deg) scale(1.08);
+  }
+  34% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+@keyframes herb-shadow {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.5rem, 0) scale(1.06);
+  }
+  45% {
+    opacity: 0;
+  }
+}
+
+@keyframes herb-tape {
+  from {
+    opacity: 0;
+    scale: 1.5;
+    translate: 0 -0.5rem;
+  }
+  55% {
+    opacity: 1;
+    scale: 0.95;
+    translate: 0 0;
+  }
+}
+
+/* On a phone, or wherever nothing hovers: a shorter sheet, the specimen to
+   the left of its label, and the slip tucked under it, always out. */
+@media (max-width: 520px), (hover: none) {
+  :root[data-design="herbarium"] .shelf-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 2rem 1.75rem;
+  }
+
+  :root[data-design="herbarium"] .folder {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    aspect-ratio: auto;
+  }
+
+  :root[data-design="herbarium"] .folder > :is(.folder-back, .folder-front) {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+    min-height: 12.5rem;
+  }
+
+  :root[data-design="herbarium"] .folder::before {
+    inset: 0 0 auto;
+    height: 12.5rem;
+  }
+
+  :root[data-design="herbarium"] .folder::after {
+    content: none;
+  }
+
+  :root[data-design="herbarium"] .folder-back::before,
+  :root[data-design="herbarium"] .folder-back::after {
+    left: 1rem;
+  }
+
+  :root[data-design="herbarium"] .folder-back::before {
+    top: 0.9rem;
+  }
+
+  :root[data-design="herbarium"] .folder-back::after {
+    top: 1.5rem;
+  }
+
+  :root[data-design="herbarium"] .folder-front {
+    padding: 0 1rem 1rem;
+  }
+
+  :root[data-design="herbarium"] .folder-mark {
+    top: 2.6rem;
+    left: 0.9rem;
+    width: 7.6rem;
+    margin-left: 0;
+  }
+
+  :root[data-design="herbarium"] .folder-front::before {
+    top: 5.4rem;
+    left: 1.1rem;
+    width: 3.6rem;
+  }
+
+  :root[data-design="herbarium"] .folder-front::after {
+    top: 7.4rem;
+    left: 4.6rem;
+    width: 3.6rem;
+  }
+
+  :root[data-design="herbarium"] :is(.folder-title, .folder-count) {
+    width: min(100%, 11.5rem);
+  }
+
+  :root[data-design="herbarium"] .folder-sheets {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    gap: 0.35rem;
+    margin: -0.6rem 5% 0;
+    padding: 1.3rem 0.9rem 0.8rem;
+    rotate: 0.8deg;
+  }
+
+  :root[data-design="herbarium"] .folder-sheet {
+    font-size: 1.15rem;
+  }
+
+  /* The entrance: each sheet laid down, then its slip pushed under it. */
+  :root[data-design="herbarium"] .folder > :is(.folder-back, .folder-front) {
+    animation: herb-lay 680ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 11) * 90ms);
+  }
+
+  :root[data-design="herbarium"] .folder > .folder-sheets {
+    animation: herb-slip 460ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 11) * 90ms + 380ms);
+  }
+
+  :root[data-design="herbarium"] .folder-front::before {
+    animation: herb-tape 300ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 11) * 90ms + 480ms);
+  }
+
+  :root[data-design="herbarium"] .folder-front::after {
+    animation: herb-tape 300ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 11) * 90ms + 570ms);
+  }
+
+  @keyframes herb-slip {
+    from {
+      transform: translate3d(0, -2.5rem, 0);
+    }
+  }
+}
+
+/* The entrance waits for the first frame on screen (layout.tsx). */
+@media (scripting: enabled) {
+  :root[data-design="herbarium"]:not([data-painted]) .folder > *,
+  :root[data-design="herbarium"]:not([data-painted]) .folder::before,
+  :root[data-design="herbarium"]:not([data-painted]) .folder-front::before,
+  :root[data-design="herbarium"]:not([data-painted]) .folder-front::after {
+    animation-play-state: paused;
+  }
+}
+
+/* Recently added: accession slips, the source typed, the title set. */
+:root[data-design="herbarium"] .recent-grid {
+  gap: 1rem;
+}
+
+:root[data-design="herbarium"] .recent-item {
+  gap: 0.35rem;
+  padding: 0.85rem 1rem 0.95rem;
+  border: 1px solid var(--sheet-edge);
+  border-radius: 1px;
+  background:
+    linear-gradient(var(--ledger-red), var(--ledger-red)) 0 2.15rem / 100% 1px no-repeat,
+    var(--sheet);
+  color: var(--sheet-ink);
+  box-shadow: 0 1px 1px var(--shadow);
+}
+
+:root[data-design="herbarium"] .recent-source {
+  padding-bottom: 0.4rem;
+  overflow: hidden;
+  color: var(--sheet-soft);
+  font-family: var(--font-type);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+:root[data-design="herbarium"] .recent-title {
+  text-decoration: none;
+  font-family: var(--font-book);
+  font-size: 1.08rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+:root[data-design="herbarium"] .recent-title:hover {
+  color: var(--hand);
+  text-decoration: underline;
+}
+
+:root[data-design="herbarium"] .recent-collection {
+  --spine: hsl(var(--hue, 150) 42% 33%);
+  margin-top: auto;
+  padding-top: 0.25rem;
+  color: var(--sheet-soft);
+  font-family: var(--font-book);
+  font-style: italic;
+}
+
+:root[data-design="herbarium"] .recent-collection:hover {
+  color: var(--hand);
+}
+
+:root[data-design="herbarium"] :is(.recent-collection, .collection-hop a)::before {
+  width: 0.7rem;
+  height: 0.45rem;
+  border-radius: 0;
+  vertical-align: 0.05rem;
+}
+
+/* Tags: small tie-on labels. */
+:root[data-design="herbarium"] .tag {
+  border-color: var(--rule);
+  background: var(--surface);
+}
+
+:root[data-design="herbarium"] .tag-count {
+  font-family: var(--font-type);
+}
+
+/* The library: the accession register. A ledger page ruled in pale blue
+   with a red double rule down its margin; each article is one line of it. */
+:root[data-design="herbarium"] .shelf {
+  position: relative;
+  border: 1px solid var(--rule);
+  border-radius: 1px;
+  background:
+    linear-gradient(90deg, transparent 2.6rem, var(--ledger-red) 2.6rem 2.7rem, transparent 2.7rem 2.9rem, var(--ledger-red) 2.9rem 3rem, transparent 3rem),
+    var(--ledger);
+  box-shadow: 0 1px 1px var(--shadow);
+}
+
+:root[data-design="herbarium"] .entry {
+  border-bottom: 1px solid var(--ledger-rule);
+}
+
+:root[data-design="herbarium"] .entry:last-child {
+  border-bottom: 0;
+}
+
+:root[data-design="herbarium"] .entry-body {
+  gap: 0.4rem;
+  padding: 1rem 1.25rem 1rem 3.75rem;
+  background:
+    linear-gradient(90deg, transparent 2.6rem, var(--ledger-red) 2.6rem 2.7rem, transparent 2.7rem 2.9rem, var(--ledger-red) 2.9rem 3rem, transparent 3rem),
+    var(--ledger);
+}
+
+:root[data-design="herbarium"] .entry-title {
+  font-family: var(--font-book);
+  font-size: 1.22rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+:root[data-design="herbarium"] .entry-title:hover {
+  color: var(--accent);
+}
+
+:root[data-design="herbarium"] .entry-facts {
+  gap: 0.3rem 1.1rem;
+  font-family: var(--font-book);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+:root[data-design="herbarium"] .entry-source {
+  font-family: var(--font-type);
+  font-style: normal;
+}
+
+/* The collection: a swatch of its specimen colour, its name in small type. */
+:root[data-design="herbarium"] .entry-collection {
+  gap: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid hsl(var(--hue, 150) 30% 45% / 0.5);
+  border-radius: 0;
+  background: transparent;
+  color: hsl(var(--hue, 150) 45% 26%);
+  font-family: var(--font-book);
+  font-style: normal;
+  font-weight: 400;
+}
+
+:root[data-design="herbarium"] .entry-collection:hover {
+  background: hsl(var(--hue, 150) 40% 45% / 0.1);
+  color: hsl(var(--hue, 150) 50% 20%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-design="herbarium"] .entry-collection {
+    border-color: hsl(var(--hue, 150) 40% 60% / 0.5);
+    color: hsl(var(--hue, 150) 55% 78%);
+  }
+
+  :root[data-design="herbarium"] .entry-collection:hover {
+    background: hsl(var(--hue, 150) 40% 60% / 0.14);
+    color: hsl(var(--hue, 150) 60% 86%);
+  }
+}
+
+:root[data-design="herbarium"] .swipe-action {
+  color: #ffffff;
+}
+
+:root[data-design="herbarium"] :is(.side-panel li a[aria-current="true"], .sort-links a[aria-current="true"]) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:root[data-design="herbarium"] .side-panel li a:hover {
+  background: var(--ledger);
+}
+
+:root[data-design="herbarium"] .side-panel-count {
+  font-family: var(--font-type);
+  opacity: 1;
+  color: var(--ink-soft);
+}
+
+:root[data-design="herbarium"] .side-panel li a[aria-current="true"] .side-panel-count {
+  color: inherit;
+}
+
+/* An open collection: a band of its colour under the heading, as on its
+   folder cover. */
+:root[data-design="herbarium"] .collection-hero {
+  --spine: hsl(var(--hue, 150) 42% 33%);
+  border-bottom: 0.32rem solid var(--spine);
+}
+
+/* The article: a page of a printed monograph. */
+:root[data-design="herbarium"] .article-title {
+  font-family: var(--font-title);
+  font-size: 3.1rem;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+:root[data-design="herbarium"] .reading {
+  margin-top: 2rem;
+  padding: 3rem 3.5rem 3.5rem;
+  border: 1px solid var(--sheet-edge);
+  border-radius: 1px;
+  background: var(--ledger);
+  box-shadow:
+    0 1px 1px var(--shadow),
+    0 22px 36px -28px var(--shadow-deep);
+}
+
+:root[data-design="herbarium"] .reading-head .fine-print {
+  font-family: var(--font-book);
+  font-style: italic;
+}
+
+:root[data-design="herbarium"] .prose {
+  font-family: var(--font-book);
+  font-size: 1.1rem;
+  line-height: 1.72;
+  hyphens: auto;
+  font-variant-numeric: oldstyle-nums;
+}
+
+:root[data-design="herbarium"] .prose :is(h2, h3, h4) {
+  font-family: var(--font-book);
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+/* Sections open as in a monograph: centred, italic, under a short rule. */
+:root[data-design="herbarium"] .prose h2 {
+  margin-top: 2.4em;
+  padding-top: 1.1em;
+  background: linear-gradient(var(--rule), var(--rule)) 50% 0 / 3.5rem 1px no-repeat;
+  font-size: 1.55rem;
+  font-style: italic;
+  text-align: center;
+}
+
+:root[data-design="herbarium"] .prose :is(h3, h4) {
+  font-size: 1.22rem;
+  font-weight: 700;
+}
+
+:root[data-design="herbarium"] .prose blockquote {
+  border-left-color: var(--rule);
+  font-size: 0.96em;
+  font-style: italic;
+}
+
+:root[data-design="herbarium"] .prose :is(pre, code) {
+  font-variant-numeric: normal;
+}
+
+:root[data-design="herbarium"] .prose pre {
+  border-radius: 1px;
+  background: var(--surface);
+}
+
+:root[data-design="herbarium"] .prose a {
+  color: var(--accent);
+}
+
+/* The article's record: a determination label, typed. */
+:root[data-design="herbarium"] .facts {
+  border: 1px solid var(--label-edge);
+  border-top: 0.32rem solid var(--accent);
+  border-radius: 1px;
+  background: var(--label);
+  color: var(--sheet-ink);
+}
+
+:root[data-design="herbarium"] .facts dt {
+  color: var(--sheet-soft);
+  font-family: var(--font-book);
+  font-style: italic;
+}
+
+:root[data-design="herbarium"] .facts dd {
+  font-family: var(--font-type);
+  font-size: 0.92rem;
+}
+
+:root[data-design="herbarium"] .facts a {
+  color: var(--hand);
+}
+
+:root[data-design="herbarium"] .toc-list a[aria-current="location"] {
+  border-left-color: var(--accent);
+}
+
+/* Collections: each chip is a small label with its specimen colour band. */
+:root[data-design="herbarium"] .collection-chip {
+  border: 1px solid var(--label-edge);
+  border-top: 0.25rem solid hsl(var(--hue, 150) 42% 33%);
+  border-radius: 1px;
+  background: var(--label);
+  color: hsl(var(--hue, 150) var(--plant-s) var(--plant-l));
+  box-shadow: none;
+}
+
+:root[data-design="herbarium"] .collection-name {
+  font-family: var(--font-book);
+  font-size: 1.2rem;
+}
+
+:root[data-design="herbarium"] .collection-list {
+  border-top-color: var(--rule);
+}
+
+/* The phone: the same, with what globals.css restates there. */
+@media (max-width: 760px) {
+  :root[data-design="herbarium"] .page-title {
+    font-size: 2.4rem;
+  }
+
+  :root[data-design="herbarium"] .browse-head h2 {
+    font-size: 2.1rem;
+  }
+
+  :root[data-design="herbarium"] .article-title {
+    font-size: 2.15rem;
+  }
+
+  :root[data-design="herbarium"] .reading {
+    margin-inline: -0.5rem;
+    padding: 1.6rem 1.15rem 2rem;
+  }
+
+  :root[data-design="herbarium"] .prose {
+    font-size: 1.08rem;
+    line-height: 1.66;
+  }
+
+  :root[data-design="herbarium"] .entry-body {
+    padding: 0.9rem 0.9rem 0.9rem 3.4rem;
+  }
+
+  :root[data-design="herbarium"] .nav a[aria-current="page"] {
+    background: var(--sheet);
+    color: var(--sheet-ink);
+    text-decoration: none;
+  }
+}
+
+@media (min-width: 761px) {
+  :root[data-design="herbarium"] .prose > p {
+    text-align: justify;
+  }
+}
+
+/* Reduced motion: globals.css stops every animation and transition, and
+   every resting style here is the finished one. A lifted sheet rises
+   without the tilt. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (min-width: 521px) {
+  :root[data-design="herbarium"] .folder:is(:hover, :focus-within) > :is(.folder-back, .folder-front) {
+    transform: translate3d(0, -0.6rem, 0);
+  }
+
+  :root[data-design="herbarium"] .folder:is(:hover, :focus-within) > .folder-sheets {
+    transform: translate3d(0, 9.8rem, 0);
+  }
+}
