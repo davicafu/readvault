@@ -4,7 +4,7 @@ import { createContext, useContext, type ReactNode } from "react";
 
 import type { Design } from "@/config/design";
 
-const DesignContext = createContext<Design>("current");
+const DesignContext = createContext<Design>("aurora");
 
 /** Gives client components the design the server rendered. */
 export function DesignProvider({ design, children }: { design: Design; children: ReactNode }) {

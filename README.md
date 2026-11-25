@@ -60,12 +60,11 @@ The installed app is the same site: it needs `make start` running and shows the 
 
 ### Design proposals
 
-At the foot of every page, **Design** switches the app's look in place. The choice is kept in that browser (the `rv-design` cookie); every design has the same library and the same functions:
+In the header, the **Design** menu next to the bell switches the app's look in place. The choice is kept in that browser (the `rv-design` cookie); every design has the same library and the same functions:
 
 | Design | What changes |
 |---|---|
-| Current | The app as it is, and the default |
-| Current, new motion | The current design with reworked animations |
+| Aurora | The default: collections first, under a sweep of light |
 | Poster | Bold type and blocks of color |
 | Riso | A risograph print in spot inks, one per collection |
 | Focus | Unread first, in one calm column under a reading lamp |

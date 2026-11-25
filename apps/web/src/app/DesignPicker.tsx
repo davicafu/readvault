@@ -45,8 +45,7 @@ export function DesignPicker() {
     document.cookie = `${DESIGN_COOKIE}=${next}; path=/; max-age=${MAX_AGE}; samesite=lax`;
     const html = document.documentElement;
     const layout = layoutOf(next);
-    if (next === "current") delete html.dataset.design;
-    else html.dataset.design = next;
+    html.dataset.design = next;
     if (layout === "current") delete html.dataset.layout;
     else html.dataset.layout = layout;
     startSwitching(() => router.refresh());

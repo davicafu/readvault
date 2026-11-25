@@ -1,5 +1,5 @@
-/* The "motion" design: the current design's effects, with more impact and
-   less cost. Every rule is scoped to :root[data-design="motion"]. Colours,
+/* The "aurora" design, the default: the original design's effects, with more impact and
+   less cost. Every rule is scoped to :root[data-design="aurora"]. Colours,
    type and layout stay the current design's; only what moves, and how,
    changes.
 
@@ -21,7 +21,7 @@
    - every element's resting style is visible, so a stopped or skipped
      animation never hides content. */
 
-:root[data-design="motion"] {
+:root[data-design="aurora"] {
   /* Arrivals decelerate; exits accelerate away; moves in place do both. */
   --mv-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --mv-ease-in: cubic-bezier(0.55, 0, 1, 0.45);
@@ -44,11 +44,11 @@
    drifting, wider and a little faster than before. Their soft edges are
    drawn by the gradient itself instead of a 70px blur filter, so each
    frame of the drift only moves three ready layers. */
-:root[data-design="motion"] .backdrop {
+:root[data-design="aurora"] .backdrop {
   contain: strict;
 }
 
-:root[data-design="motion"] .backdrop span {
+:root[data-design="aurora"] .backdrop span {
   filter: none;
   background: radial-gradient(
     closest-side,
@@ -62,19 +62,19 @@
     mv-drift 40s var(--mv-ease-in-out) infinite alternate;
 }
 
-:root[data-design="motion"] .backdrop span:nth-child(1) {
+:root[data-design="aurora"] .backdrop span:nth-child(1) {
   --mv-aurora: var(--aurora-a);
   --mv-from: -14vmax -10vmax;
 }
 
-:root[data-design="motion"] .backdrop span:nth-child(2) {
+:root[data-design="aurora"] .backdrop span:nth-child(2) {
   --mv-aurora: var(--aurora-b);
   --mv-from: 14vmax -8vmax;
   animation-duration: 1800ms, 52s;
   animation-direction: normal, alternate-reverse;
 }
 
-:root[data-design="motion"] .backdrop span:nth-child(3) {
+:root[data-design="aurora"] .backdrop span:nth-child(3) {
   --mv-aurora: var(--aurora-c);
   --mv-from: 0 14vmax;
   animation-duration: 1800ms, 64s;
@@ -100,11 +100,11 @@
    navigation, but the route's own content is new, so it is what settles in.
    Changing a filter or the order keeps the same content and does not
    replay it. */
-:root[data-design="motion"] .page {
+:root[data-design="aurora"] .page {
   animation: none;
 }
 
-:root[data-design="motion"] .page > * {
+:root[data-design="aurora"] .page > * {
   animation: mv-arrive var(--mv-base) var(--mv-ease-out) backwards;
 }
 
@@ -117,11 +117,11 @@
 
 /* A skeleton appears only when loading takes long enough to notice it,
    rather than flashing on a fast page. */
-:root[data-design="motion"] .page > :is([aria-busy="true"], :has(> .skeleton)) {
+:root[data-design="aurora"] .page > :is([aria-busy="true"], :has(> .skeleton)) {
   animation-delay: 180ms;
 }
 
-:root[data-design="motion"] .skeleton {
+:root[data-design="aurora"] .skeleton {
   animation-duration: 1.8s;
   animation-timing-function: var(--mv-ease-in-out);
 }
@@ -133,13 +133,13 @@
    transparent. Transform and opacity only. Browsers without scroll-driven
    animations show everything as it is. */
 @supports (animation-timeline: view()) {
-  :root[data-design="motion"] :is(.entry, .recent-item, .tag-cloud li, .collection-row, .folder) {
+  :root[data-design="aurora"] :is(.entry, .recent-item, .tag-cloud li, .collection-row, .folder) {
     animation: mv-reveal linear both;
     animation-timeline: view();
     animation-range: entry 0% entry 100%;
   }
 
-  :root[data-design="motion"] .prose > * {
+  :root[data-design="aurora"] .prose > * {
     animation: mv-reveal-soft linear both;
     animation-timeline: view();
     animation-range: entry 0% entry 100%;
@@ -185,23 +185,23 @@
    soon as the page is shown, never waiting for a script (layout.tsx's
    data-painted flag no longer holds it, so the folders cannot stay
    invisible). */
-:root[data-design="motion"] .folder > * {
+:root[data-design="aurora"] .folder > * {
   --mv-at: calc(min(var(--i, 0), 8) * var(--mv-stagger));
   animation: none;
   animation-play-state: running;
 }
 
-:root[data-design="motion"] .folder > .folder-dust {
+:root[data-design="aurora"] .folder > .folder-dust {
   animation: mv-dust var(--mv-focal) cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
   animation-delay: var(--mv-at);
 }
 
-:root[data-design="motion"] .folder > :is(.folder-back, .folder-front) {
+:root[data-design="aurora"] .folder > :is(.folder-back, .folder-front) {
   animation: mv-solid var(--mv-focal) var(--mv-ease-out) backwards;
   animation-delay: var(--mv-at);
 }
 
-:root[data-design="motion"] .folder-sheets li {
+:root[data-design="aurora"] .folder-sheets li {
   animation: mv-sheet-rise 700ms var(--mv-ease-spring) backwards;
   animation-delay: calc(var(--mv-at) + 380ms + var(--j, 0) * 80ms);
 }
@@ -245,43 +245,43 @@
 /* The glow behind a hovered folder is a gradient rather than a 34px blur,
    and the icon's frosted square, which barely blurs a gradient, drops its
    backdrop filter: both sit on layers that move. */
-:root[data-design="motion"] .folder-glow {
+:root[data-design="aurora"] .folder-glow {
   filter: none;
   background: radial-gradient(closest-side, hsl(var(--hue, 210) 85% 60%), hsl(var(--hue, 210) 85% 60% / 0.35) 55%, transparent);
 }
 
-:root[data-design="motion"] .folder-icon {
+:root[data-design="aurora"] .folder-icon {
   backdrop-filter: none;
 }
 
 /* Hover keeps the folder itself still, so its edge never slides out from
    under the pointer; its parts rise instead, while the sheets fan and the
    front tilts open as before. */
-:root[data-design="motion"] .folder {
+:root[data-design="aurora"] .folder {
   transition: none;
 }
 
-:root[data-design="motion"] .folder:is(:hover, :focus-within) {
+:root[data-design="aurora"] .folder:is(:hover, :focus-within) {
   transform: none;
 }
 
-:root[data-design="motion"] .folder > :is(.folder-back, .folder-sheets, .folder-front) {
+:root[data-design="aurora"] .folder > :is(.folder-back, .folder-sheets, .folder-front) {
   transition: translate var(--mv-slow) var(--mv-ease-out);
 }
 
-:root[data-design="motion"] .folder:is(:hover, :focus-within) > :is(.folder-back, .folder-sheets, .folder-front) {
+:root[data-design="aurora"] .folder:is(:hover, :focus-within) > :is(.folder-back, .folder-sheets, .folder-front) {
   translate: 0 -4px;
 }
 
-:root[data-design="motion"] .folder-front,
-:root[data-design="motion"] .folder-sheet,
-:root[data-design="motion"] .folder-mark {
+:root[data-design="aurora"] .folder-front,
+:root[data-design="aurora"] .folder-sheet,
+:root[data-design="aurora"] .folder-mark {
   transition:
     transform var(--mv-slow) var(--mv-ease-out),
     translate var(--mv-slow) var(--mv-ease-out);
 }
 
-:root[data-design="motion"] .folder-glow {
+:root[data-design="aurora"] .folder-glow {
   transition:
     opacity var(--mv-slow) var(--mv-ease-out),
     transform var(--mv-slow) var(--mv-ease-out);
@@ -290,7 +290,7 @@
 /* Feedback: hover changes colour quickly, a press gives way under the
    pointer. Only the pressed control moves, by scale, so nothing beside it
    shifts. */
-:root[data-design="motion"] :is(.button, .icon-button, .bell-button, .filter-tabs button, .sort-links a, .nav a, .tag, .entry-collection, .suggestion, .collection-hop a, .toc-list a) {
+:root[data-design="aurora"] :is(.button, .icon-button, .bell-button, .filter-tabs button, .sort-links a, .nav a, .tag, .entry-collection, .suggestion, .collection-hop a, .toc-list a) {
   transition:
     color var(--mv-instant) ease,
     background-color var(--mv-quick) ease,
@@ -298,37 +298,37 @@
     scale var(--mv-instant) var(--mv-ease-out);
 }
 
-:root[data-design="motion"] :is(.button, .icon-button, .bell-button, .filter-tabs button):active:not([disabled]) {
+:root[data-design="aurora"] :is(.button, .icon-button, .bell-button, .filter-tabs button):active:not([disabled]) {
   scale: 0.96;
 }
 
-:root[data-design="motion"] :is(.sort-links a, .nav a, .tag, .entry-collection):active {
+:root[data-design="aurora"] :is(.sort-links a, .nav a, .tag, .entry-collection):active {
   scale: 0.97;
 }
 
-:root[data-design="motion"] :is(.entry-title, .recent-title, .wordmark) {
+:root[data-design="aurora"] :is(.entry-title, .recent-title, .wordmark) {
   transition: color var(--mv-instant) ease;
 }
 
 /* The search field. Its focus ring appears at once: shadows do not animate. */
-:root[data-design="motion"] .header-search {
+:root[data-design="aurora"] .header-search {
   transition:
     border-color var(--mv-quick) ease,
     background-color var(--mv-quick) ease;
 }
 
-:root[data-design="motion"] .header-search-key {
+:root[data-design="aurora"] .header-search-key {
   transition: opacity var(--mv-instant) ease;
 }
 
 /* Name tips on the icon buttons rise in quickly and leave at once. */
-:root[data-design="motion"] .icon-button-tip {
+:root[data-design="aurora"] .icon-button-tip {
   transition:
     opacity var(--mv-instant) ease,
     transform var(--mv-instant) var(--mv-ease-in);
 }
 
-:root[data-design="motion"] :is(.icon-button:hover, .icon-button:focus-visible, .icon-button:active) .icon-button-tip {
+:root[data-design="aurora"] :is(.icon-button:hover, .icon-button:focus-visible, .icon-button:active) .icon-button-tip {
   transition:
     opacity var(--mv-quick) ease,
     transform var(--mv-quick) var(--mv-ease-out);
@@ -337,12 +337,12 @@
 /* Menus and panels open out of what opened them: the search's suggestions
    and help drop from the field, the bell's and the design picker's panels
    from their buttons at the right. They close at once. */
-:root[data-design="motion"] :is(.header-search-menu, .header-search-help) {
+:root[data-design="aurora"] :is(.header-search-menu, .header-search-help) {
   transform-origin: top center;
   animation: mv-menu var(--mv-quick) var(--mv-ease-out);
 }
 
-:root[data-design="motion"] .bell-panel {
+:root[data-design="aurora"] .bell-panel {
   transform-origin: top right;
   transition:
     opacity var(--mv-quick) ease,
@@ -362,7 +362,7 @@
 }
 
 /* The chip of the collection being searched snaps in. */
-:root[data-design="motion"] .header-search-chip {
+:root[data-design="aurora"] .header-search-chip {
   animation: mv-chip var(--mv-quick) var(--mv-ease-out);
 }
 
@@ -375,7 +375,7 @@
 
 /* Panels that fold open (the article editor, the text options) grow to
    their height and fold away again; the chevron turns with them. */
-:root[data-design="motion"] :is(.editor-panel, .text-options)::details-content {
+:root[data-design="aurora"] :is(.editor-panel, .text-options)::details-content {
   block-size: 0;
   overflow-y: clip;
   /* Room for the focus rings of the controls at its edges. */
@@ -385,39 +385,39 @@
     content-visibility var(--mv-base) allow-discrete;
 }
 
-:root[data-design="motion"] :is(.editor-panel, .text-options)[open]::details-content {
+:root[data-design="aurora"] :is(.editor-panel, .text-options)[open]::details-content {
   block-size: auto;
 }
 
-:root[data-design="motion"] .editor-panel > summary::before {
+:root[data-design="aurora"] .editor-panel > summary::before {
   transition: transform var(--mv-base) var(--mv-ease-out);
 }
 
 /* The swipe: while the finger drags, the entry follows it exactly; let go,
    and it settles to closed or open with a deceleration, the coloured action
    shrinking along with it instead of vanishing the moment it closes. */
-:root[data-design="motion"] .entry-body {
+:root[data-design="aurora"] .entry-body {
   transition: translate var(--mv-base) var(--mv-ease-out);
 }
 
-:root[data-design="motion"] .swipe-action {
+:root[data-design="aurora"] .swipe-action {
   transition:
     width var(--mv-base) var(--mv-ease-out),
     display var(--mv-base) allow-discrete;
 }
 
-:root[data-design="motion"] .entry[data-dragging] :is(.entry-body, .swipe-action) {
+:root[data-design="aurora"] .entry[data-dragging] :is(.entry-body, .swipe-action) {
   transition: none;
 }
 
 /* Past the point where letting go runs the action, the icon grows. */
-:root[data-design="motion"] .swipe-action svg {
+:root[data-design="aurora"] .swipe-action svg {
   transition: scale var(--mv-quick) var(--mv-ease-out);
 }
 
 /* Read and unread: when an article becomes read, its "Read" mark stamps in
    (in the list and on the article page). */
-:root[data-design="motion"] :is(.entry-read, .read-state-note) {
+:root[data-design="aurora"] :is(.entry-read, .read-state-note) {
   transition:
     opacity var(--mv-base) ease,
     translate var(--mv-base) var(--mv-ease-out);
@@ -428,7 +428,7 @@
   }
 }
 
-:root[data-design="motion"] :is(.entry-read, .read-state-note) .action-icon {
+:root[data-design="aurora"] :is(.entry-read, .read-state-note) .action-icon {
   transition: scale var(--mv-base) var(--mv-ease-out);
 
   @starting-style {
@@ -437,7 +437,7 @@
 }
 
 /* Errors and notices that answer an action appear rather than pop. */
-:root[data-design="motion"] :is(.field-error, .notice) {
+:root[data-design="aurora"] :is(.field-error, .notice) {
   transition:
     opacity var(--mv-quick) ease,
     translate var(--mv-quick) var(--mv-ease-out);
@@ -449,7 +449,7 @@
 }
 
 /* The download dot breathes more slowly. */
-:root[data-design="motion"] :is(.pulse-dot, .bell-dot-busy) {
+:root[data-design="aurora"] :is(.pulse-dot, .bell-dot-busy) {
   animation-duration: 2s;
   animation-timing-function: var(--mv-ease-in-out);
 }
@@ -458,18 +458,18 @@
    every element above is visible at rest. Feedback that only fades or
    changes colour comes back, without movement. */
 @media (prefers-reduced-motion: reduce) {
-  :root[data-design="motion"] :is(.button, .icon-button, .bell-button, .filter-tabs button, .sort-links a, .nav a, .tag, .entry-collection, .toc-list a) {
+  :root[data-design="aurora"] :is(.button, .icon-button, .bell-button, .filter-tabs button, .sort-links a, .nav a, .tag, .entry-collection, .toc-list a) {
     transition:
       color var(--mv-instant) ease,
       background-color var(--mv-quick) ease,
       border-color var(--mv-quick) ease !important;
   }
 
-  :root[data-design="motion"] :is(.bell-panel, .entry-read, .read-state-note, .field-error, .notice, .icon-button-tip) {
+  :root[data-design="aurora"] :is(.bell-panel, .entry-read, .read-state-note, .field-error, .notice, .icon-button-tip) {
     transition: opacity var(--mv-quick) ease !important;
   }
 
-  :root[data-design="motion"] :is(.button, .icon-button, .bell-button, .filter-tabs button, .sort-links a, .nav a, .tag, .entry-collection):active {
+  :root[data-design="aurora"] :is(.button, .icon-button, .bell-button, .filter-tabs button, .sort-links a, .nav a, .tag, .entry-collection):active {
     scale: none !important;
   }
 }

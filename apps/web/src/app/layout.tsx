@@ -21,7 +21,7 @@ import "./designs/queue/design.css";
 import "./designs/poster/design.css";
 import "./designs/riso/design.css";
 import "./designs/focus/design.css";
-import "./designs/motion/design.css";
+import "./designs/aurora/design.css";
 
 // The proposals' fonts are not preloaded, so a browser downloads them only
 // for the design it shows.
@@ -52,7 +52,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html
       lang="en"
       className={`${literata.variable} ${schibsted.variable} ${designFonts}`.trim()}
-      data-design={design === "current" ? undefined : design}
+      data-design={design}
       data-layout={layout === "current" ? undefined : layout}
       suppressHydrationWarning
     >
