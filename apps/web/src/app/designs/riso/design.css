@@ -7,17 +7,19 @@
  * field of one ink, its name set huge and chunky (Bricolage Grotesque) at
  * the top, a halftone sun in the middle, its latest titles as the contents.
  *
- * Inks: a collection's hue picks the ink its cover prints in, by thirds of
- * the wheel: reds and purples print pink, yellows and greens print yellow,
- * cyans and blues print blue. Type on a field is the key ink printed over it,
- * so its colour is the two inks multiplied (blue on pink is a deep violet,
- * blue on yellow a dark olive); on the blue field the type is knocked out to
- * the stock. Real overprint (mix-blend-mode: multiply) is used only on layers
- * that never move: the halftone suns, the pink bands under the headlines and
- * the wordmark's plate.
+ * Inks: a collection's hue picks the ink its cover prints in, from eight
+ * Riso spot inks round the wheel in 45 degree steps: Bright Red, Orange,
+ * Yellow, Green, Mint, Blue, Purple and Fluorescent Pink. Type on a field is
+ * the key ink printed over it, so its colour is the two inks multiplied
+ * (blue on pink is a deep violet, blue on yellow a dark olive), darkened
+ * where the multiply alone would not read; on the blue and purple fields the
+ * type is knocked out to the stock. Real overprint (mix-blend-mode: multiply)
+ * is used only on layers that never move: the halftone suns, the pink bands
+ * under the headlines and the wordmark's plate.
  *
- * Dark: the same zine printed on black stock. The blue becomes aqua, every
- * ink is light, and type on a field is knocked out to the black.
+ * Dark: the same zine printed on black stock. The blue becomes aqua, Mint
+ * becomes Light Teal and Purple becomes Violet, so every ink is light, and
+ * type on a field is knocked out to the black.
  *
  * Motion: only transform and opacity move (clip-path is not composited in
  * Chromium 150), every animation ends, and no layer that blends moves. The
@@ -36,20 +38,37 @@
   --pink: #ff48b0;
   --yellow: #ffe800;
   --blue: #2e4d9b;
+  /* The collections' other inks (Riso's Bright Red, Orange, Green, Mint and
+     Purple). */
+  --red: #f15060;
+  --orange: #ff6c2f;
+  --green: #00a95c;
+  --teal: #82d8d5;
+  --purple: #765ba7;
 
-  /* The key ink over each field (the two inks multiplied), and the stock
-     showing through where type is knocked out. */
-  --on-pink: #2b1465;
+  /* The key ink over each field (the two inks multiplied, darkened to read
+     at 4.5:1 or more), and the stock showing through where type is knocked
+     out. */
+  --on-red: #22132e;
+  --on-orange: #2e211d;
   --on-yellow: #2e4600;
+  --on-green: #00292d;
+  --on-teal: #174181;
   --on-blue: #f5f0e6;
-  /* The second pass that floods a cover on hover, and the dots of its
-     halftone sun, per field. */
-  --flood-pink: #2b1465;
+  --on-purple: #f5f0e6;
+  --on-pink: #2b1465;
+  /* The second pass that floods a cover on hover, per field, and the dots of
+     its halftone sun: the key ink, or pink on the fields that knock out. */
+  --flood-red: #22132e;
+  --flood-orange: #2e211d;
   --flood-yellow: #2e4600;
+  --flood-green: #00292d;
+  --flood-teal: #174181;
   --flood-blue: #2b1465;
-  --dot-pink: var(--blue);
-  --dot-yellow: var(--blue);
-  --dot-blue: var(--pink);
+  --flood-purple: #2b1465;
+  --flood-pink: #2b1465;
+  --dot-over: var(--blue);
+  --dot-knock: var(--pink);
   --on-flood: #f5f0e6;
 
   --paper: #f5f0e6;
@@ -91,16 +110,28 @@
 @media (prefers-color-scheme: dark) {
   :root[data-design="riso"] {
     --blue: #5ec8e5;
+    /* Light Teal and Violet: Mint and Purple would not hold black type. */
+    --teal: #009da5;
+    --purple: #9d7ad2;
 
-    --on-pink: #17151a;
+    --on-red: #17151a;
+    --on-orange: #17151a;
     --on-yellow: #17151a;
+    --on-green: #17151a;
+    --on-teal: #17151a;
     --on-blue: #17151a;
-    --flood-pink: var(--yellow);
+    --on-purple: #17151a;
+    --on-pink: #17151a;
+    --flood-red: var(--yellow);
+    --flood-orange: var(--blue);
     --flood-yellow: var(--pink);
+    --flood-green: var(--yellow);
+    --flood-teal: var(--pink);
     --flood-blue: var(--pink);
-    --dot-pink: #17151a;
-    --dot-yellow: #17151a;
-    --dot-blue: #17151a;
+    --flood-purple: var(--yellow);
+    --flood-pink: var(--yellow);
+    --dot-over: #17151a;
+    --dot-knock: #17151a;
     --on-flood: #17151a;
 
     --paper: #17151a;
@@ -122,9 +153,12 @@
 }
 
 /* A collection's ink. Declared where --hue is set (hueStyle), so each
-   element resolves its own: --s is the third of the wheel the hue falls in
-   (0 pink, 1 yellow, 2 blue), and each ink's weight is 1 or 0. Without
-   round() and mod() the field falls back to pink. */
+   element resolves its own. --s is the eighth of the wheel the hue falls in,
+   centred on 0, 45, 90 ... degrees (0 red, 1 orange, 2 yellow, 3 green,
+   4 teal, 5 blue, 6 purple, 7 pink); each ink's weight is 1 when --s is its
+   number and 0 otherwise, and each mix takes its ink at that weight or
+   passes the next one through. Without round() and mod() every weight falls
+   back to 0 and the field to pink. */
 :root[data-design="riso"] :is(
     .folder,
     .entry-collection,
@@ -132,15 +166,53 @@
     .collection-hero,
     .collection-hop a,
     .collection-chip,
-    .header-search-chip
+    .header-search-chip,
+    .header-search-menu-icon
   ) {
-  --s: mod(round(calc(var(--hue, 330) / 120)), 3);
-  --wy: clamp(0, min(var(--s), 2 - var(--s)), 1);
-  --wb: clamp(0, var(--s) - 1, 1);
-  --field: color-mix(in srgb, var(--blue) calc(var(--wb, 0) * 100%), color-mix(in srgb, var(--yellow) calc(var(--wy, 0) * 100%), var(--pink)));
-  --on-field: color-mix(in srgb, var(--on-blue) calc(var(--wb, 0) * 100%), color-mix(in srgb, var(--on-yellow) calc(var(--wy, 0) * 100%), var(--on-pink)));
-  --flood: color-mix(in srgb, var(--flood-blue) calc(var(--wb, 0) * 100%), color-mix(in srgb, var(--flood-yellow) calc(var(--wy, 0) * 100%), var(--flood-pink)));
-  --dot: color-mix(in srgb, var(--dot-blue) calc(var(--wb, 0) * 100%), color-mix(in srgb, var(--dot-yellow) calc(var(--wy, 0) * 100%), var(--dot-pink)));
+  --s: mod(round(calc(var(--hue, 320) / 45)), 8);
+  --w0: clamp(0, 1 - max(var(--s), 0 - var(--s)), 1);
+  --w1: clamp(0, 1 - max(var(--s) - 1, 1 - var(--s)), 1);
+  --w2: clamp(0, 1 - max(var(--s) - 2, 2 - var(--s)), 1);
+  --w3: clamp(0, 1 - max(var(--s) - 3, 3 - var(--s)), 1);
+  --w4: clamp(0, 1 - max(var(--s) - 4, 4 - var(--s)), 1);
+  --w5: clamp(0, 1 - max(var(--s) - 5, 5 - var(--s)), 1);
+  --w6: clamp(0, 1 - max(var(--s) - 6, 6 - var(--s)), 1);
+  --field:
+    color-mix(in srgb, var(--red) calc(var(--w0, 0) * 100%),
+    color-mix(in srgb, var(--orange) calc(var(--w1, 0) * 100%),
+    color-mix(in srgb, var(--yellow) calc(var(--w2, 0) * 100%),
+    color-mix(in srgb, var(--green) calc(var(--w3, 0) * 100%),
+    color-mix(in srgb, var(--teal) calc(var(--w4, 0) * 100%),
+    color-mix(in srgb, var(--blue) calc(var(--w5, 0) * 100%),
+    color-mix(in srgb, var(--purple) calc(var(--w6, 0) * 100%),
+    var(--pink))))))));
+  --on-field:
+    color-mix(in srgb, var(--on-red) calc(var(--w0, 0) * 100%),
+    color-mix(in srgb, var(--on-orange) calc(var(--w1, 0) * 100%),
+    color-mix(in srgb, var(--on-yellow) calc(var(--w2, 0) * 100%),
+    color-mix(in srgb, var(--on-green) calc(var(--w3, 0) * 100%),
+    color-mix(in srgb, var(--on-teal) calc(var(--w4, 0) * 100%),
+    color-mix(in srgb, var(--on-blue) calc(var(--w5, 0) * 100%),
+    color-mix(in srgb, var(--on-purple) calc(var(--w6, 0) * 100%),
+    var(--on-pink))))))));
+  --flood:
+    color-mix(in srgb, var(--flood-red) calc(var(--w0, 0) * 100%),
+    color-mix(in srgb, var(--flood-orange) calc(var(--w1, 0) * 100%),
+    color-mix(in srgb, var(--flood-yellow) calc(var(--w2, 0) * 100%),
+    color-mix(in srgb, var(--flood-green) calc(var(--w3, 0) * 100%),
+    color-mix(in srgb, var(--flood-teal) calc(var(--w4, 0) * 100%),
+    color-mix(in srgb, var(--flood-blue) calc(var(--w5, 0) * 100%),
+    color-mix(in srgb, var(--flood-purple) calc(var(--w6, 0) * 100%),
+    var(--flood-pink))))))));
+  /* The knocked-out fields (blue and purple) take pink dots. */
+  --dot: color-mix(in srgb, var(--dot-knock) calc((var(--w5, 0) + var(--w6, 0)) * 100%), var(--dot-over));
+}
+
+/* The collections' icons in the header search's menu, printed in their ink. */
+:root[data-design="riso"] .header-search-menu-icon {
+  border-radius: 0;
+  background: var(--field);
+  color: var(--on-field);
 }
 
 /* Frame */
@@ -933,8 +1005,12 @@
   font-weight: 700;
 }
 
-:root[data-design="riso"] .collection-hop a {
-  border: 2px solid var(--on-field);
+/* Framed in the key ink: a field's own type colour would vanish into the
+   stock on the fields that knock out, and on black. Scoped to the hero so
+   its colour wins over the hero's inherited type colour, which on black
+   would be black on black. */
+:root[data-design="riso"] .collection-hero .collection-hop a {
+  border: 2px solid var(--blue);
   border-radius: 0;
   background: var(--paper);
   color: var(--ink);

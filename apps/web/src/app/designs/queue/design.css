@@ -1,8 +1,8 @@
-/* The reading queue design ("queue", data-layout="queue"): what waits to be
-   read opens the home; collections and tags come second. Warm paper and ink,
-   one oxblood pencil, no halos. Literata sets what people read, Schibsted
-   Grotesk what they operate. The structure rules are scoped to the layout,
-   the palette to the design. */
+/* The reading queue layout (data-layout="queue"), which the "focus" design
+   uses: what waits to be read opens the home; collections and tags come
+   second. No halos, square corners, the header a printed band. Only
+   structure lives here; the palette and the fonts belong to the design
+   (see ../focus/design.css). */
 
 /* Structure. */
 :root[data-layout="queue"] {
@@ -17,43 +17,6 @@
 :root[data-layout="queue"] ::selection {
   background: color-mix(in srgb, var(--accent) 24%, transparent);
   color: var(--ink);
-}
-
-/* The paper palette. */
-:root[data-design="queue"] {
-  --paper: #f5f1e8;
-  --surface: #fbf9f4;
-  --ink: #23211c;
-  --ink-soft: #5c574d;
-  --rule: #ddd5c5;
-  --rule-strong: #c4b9a4;
-  --accent: #8a3324;
-  --accent-ink: #ffffff;
-  --accent-wash: rgb(138 51 36 / 0.08);
-  --ok: #38664a;
-  --warn: #7a5200;
-  --bad: #b0281c;
-  --focus: #2f5ea8;
-  --grain-opacity: 0.035;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root[data-design="queue"] {
-    --paper: #1a1814;
-    --surface: #221f1a;
-    --ink: #ebe5d8;
-    --ink-soft: #aaa292;
-    --rule: #38332b;
-    --rule-strong: #554d41;
-    --accent: #e3a08b;
-    --accent-ink: #1a1814;
-    --accent-wash: rgb(227 160 139 / 0.1);
-    --ok: #8cc3a0;
-    --warn: #e2b562;
-    --bad: #f09186;
-    --focus: #8fb4f0;
-    --grain-opacity: 0.05;
-  }
 }
 
 /* No halos, and the header is a printed band on the paper, not frosted

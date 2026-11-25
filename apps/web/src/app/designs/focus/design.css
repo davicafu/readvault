@@ -15,15 +15,24 @@
    queue settles in once, lists rise as they scroll and finish as soon as a
    row is in full view, and rows lift a sheet under the pointer.
 
-   Source Serif 4 sets what people read, Public Sans what they operate. */
+   Source Serif 4 sets what people read, Public Sans what they operate.
+
+   It took in the paper "Reading queue" design: the warmer paper and rules,
+   the printed double rule under "Unread", and the heavier underline on the
+   page you are on.
+
+   On a phone the room is set apart: the header is the lamp's green glass
+   shade, full width; its light falls over the top of every page; "Unread"
+   and the queue's folios are set big on a ledger margin line; and the
+   reading progress is a lit ledge at the foot of the screen. */
 
 :root[data-design="focus"] {
-  --paper: #f1f2ed;
-  --surface: #f9faf6;
-  --ink: #1b221e;
-  --ink-soft: #535d56;
-  --rule: #d9ddd3;
-  --rule-strong: #b6beb1;
+  --paper: #f3f1e9;
+  --surface: #fbfaf5;
+  --ink: #1d211c;
+  --ink-soft: #545a52;
+  --rule: #dcd9cc;
+  --rule-strong: #bab7a6;
   --accent: #2b6347;
   --accent-ink: #ffffff;
   --accent-wash: rgb(43 99 71 / 0.08);
@@ -34,8 +43,14 @@
   --grain-opacity: 0;
 
   /* The lamp's light and the shadow of a lifted sheet. */
-  --lamp: rgb(255 250 232 / 0.95);
-  --lamp-edge: rgb(255 250 232 / 0);
+  --lamp: rgb(255 246 214 / 0.95);
+  --lamp-edge: rgb(255 246 214 / 0);
+
+  /* The lamp's green glass shade: the phone's header. */
+  --shade: #1f3a2b;
+  --shade-ink: #f3f1e9;
+  --shade-ink-soft: #bfcfc2;
+  --shade-accent: #b4ddc0;
   --lift: 0 12px 28px -20px rgb(27 34 30 / 0.45);
 
   --font-read: var(--font-focus-serif), Georgia, "Times New Roman", serif;
@@ -62,8 +77,8 @@
    accent the pale green of lit lamp glass, the light itself amber. */
 @media (prefers-color-scheme: dark) {
   :root[data-design="focus"] {
-    --paper: #101411;
-    --surface: #171c18;
+    --paper: #121512;
+    --surface: #191d18;
     --ink: #e3e7df;
     --ink-soft: #a3ada4;
     --rule: #262e28;
@@ -77,6 +92,10 @@
     --focus: #8fb4f0;
     --lamp: rgb(222 186 116 / 0.15);
     --lamp-edge: rgb(222 186 116 / 0);
+    --shade: #1c3326;
+    --shade-ink: #e9ece4;
+    --shade-ink-soft: #aebfb2;
+    --shade-accent: #9ccfae;
     --lift: 0 14px 30px -18px rgb(0 0 0 / 0.7);
 
     color-scheme: dark;
@@ -149,7 +168,7 @@
 :root[data-design="focus"]:has(.collection-list, .collection-form) .nav a[href="/collections"],
 :root[data-design="focus"]:has(.add-section) .nav a[href="/add"] {
   font-weight: 600;
-  text-decoration-thickness: 1.5px;
+  text-decoration-thickness: 2px;
 }
 
 /* One column for every page; the library and the article widen the page
@@ -278,7 +297,7 @@
    one baseline over a ruled line that draws itself in. */
 :root[data-design="focus"] .queue-head {
   position: relative;
-  padding-bottom: 1.1rem;
+  padding-bottom: 1.25rem;
   border-bottom: 0;
 }
 
@@ -286,8 +305,8 @@
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 1px;
-  background: var(--ink);
+  height: 4px;
+  background: linear-gradient(var(--ink) 0 2px, transparent 2px 3px, var(--ink) 3px);
   transform-origin: 0 50%;
 }
 
@@ -858,11 +877,10 @@
   position: absolute;
   top: -0.12em;
   left: -0.62em;
-  color: var(--accent);
   font-size: 2.4em;
   font-style: normal;
   line-height: 1;
-  opacity: 0.55;
+  color: color-mix(in srgb, var(--accent) 55%, var(--paper));
 }
 
 /* Code: a sheet of the surface for blocks, a soft tint for words in the
@@ -1239,6 +1257,247 @@
 
   :root[data-design="focus"] .facts {
     margin-top: 3rem;
+  }
+}
+
+/* The phone: the reading room set apart from every other design. */
+@media (max-width: 760px) {
+  /* The header is the lamp's shade: green glass across the whole width,
+     the name large in italic serif, the search under it, the menu as tabs
+     with the page you are on lit. The shade redefines the palette for
+     everything inside it, menus included, so contrast holds. */
+  :root[data-design="focus"] .masthead {
+    --paper: var(--shade);
+    --surface: color-mix(in srgb, var(--shade) 90%, var(--shade-ink));
+    --ink: var(--shade-ink);
+    --ink-soft: var(--shade-ink-soft);
+    --rule: color-mix(in srgb, var(--shade-ink) 18%, var(--shade));
+    --rule-strong: color-mix(in srgb, var(--shade-ink) 34%, var(--shade));
+    --accent: var(--shade-accent);
+    --accent-ink: var(--shade);
+    --accent-wash: color-mix(in srgb, var(--shade-accent) 16%, transparent);
+    --focus: #a9c8f7;
+    --search-fill: color-mix(in srgb, var(--shade) 92%, var(--shade-ink));
+
+    border-bottom: 0;
+    color: var(--ink);
+    color-scheme: dark;
+  }
+
+  /* The shade's lit rim: a warm line where the light leaves the glass. */
+  :root[data-design="focus"] .masthead::after {
+    content: "";
+    display: block;
+    height: 3px;
+    background: linear-gradient(90deg, var(--lamp-edge), #e7c987 50%, var(--lamp-edge));
+  }
+
+  :root[data-design="focus"] .masthead-inner {
+    gap: 0.7rem 0.6rem;
+    padding-block: 0.9rem 0.6rem;
+  }
+
+  :root[data-design="focus"] .wordmark {
+    order: 0;
+    font-size: 1.85rem;
+    font-style: italic;
+    font-weight: 600;
+    font-variation-settings: "opsz" 48;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  :root[data-design="focus"] .masthead-tools {
+    order: 1;
+    margin-left: auto;
+  }
+
+  :root[data-design="focus"] .header-search {
+    order: 2;
+    flex: 1 1 100%;
+    min-height: 2.6rem;
+    border-color: var(--rule-strong);
+    background: var(--search-fill);
+  }
+
+  :root[data-design="focus"] .header-search:hover {
+    border-color: var(--ink-soft);
+  }
+
+  :root[data-design="focus"] .masthead-inner nav {
+    order: 3;
+  }
+
+  :root[data-design="focus"] .nav {
+    gap: 0.3rem;
+  }
+
+  :root[data-design="focus"] .nav a {
+    padding: 0.5rem 0.45rem;
+    border-radius: var(--radius);
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  :root[data-design="focus"] .nav a:hover {
+    color: var(--ink);
+  }
+
+  :root[data-design="focus"] .nav-icon {
+    opacity: 1;
+  }
+
+  :root[data-design="focus"] .nav a[aria-current="page"],
+  :root[data-design="focus"]:has(.library, .article, .reading) .nav a[href="/articles"],
+  :root[data-design="focus"]:has(.collection-list, .collection-form) .nav a[href="/collections"],
+  :root[data-design="focus"]:has(.add-section) .nav a[href="/add"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  /* The light under the shade falls over the top of every page, edge to
+     edge. It is still, and it replaces the home's and the article's own
+     pools, which would light the same place twice. */
+  :root[data-design="focus"] .page {
+    padding-top: 1.75rem;
+    background: radial-gradient(ellipse 110% 24rem at 50% 0, var(--lamp), var(--lamp-edge)) no-repeat;
+  }
+
+  :root[data-design="focus"] :is(.queue, .article-main)::before {
+    content: none;
+  }
+
+  /* "Unread" and the count set big over the printed double rule. */
+  :root[data-design="focus"] .queue-home {
+    gap: 3.75rem;
+  }
+
+  :root[data-design="focus"] .queue-head {
+    row-gap: 0.75rem;
+    padding-bottom: 1rem;
+  }
+
+  :root[data-design="focus"] .queue-head h2 {
+    font-size: 3.4rem;
+    font-variation-settings: "opsz" 60;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+  }
+
+  :root[data-design="focus"] .queue-count {
+    font-style: italic;
+  }
+
+  /* The queue as a ledger: each row reaches the screen's edges, and a
+     green margin line runs down the list between the folios and the
+     titles. The folios are big italic numbers; the first, what to read
+     next, the biggest. */
+  :root[data-design="focus"] .queue-list {
+    --folio: 3.1rem;
+
+    background: linear-gradient(
+        color-mix(in srgb, var(--accent) 45%, var(--paper)),
+        color-mix(in srgb, var(--accent) 45%, var(--paper))
+      )
+      calc(var(--folio) + 0.4rem) 0 / 1px 100% no-repeat;
+  }
+
+  :root[data-design="focus"] .queue-item {
+    grid-template-columns: var(--folio) minmax(0, 1fr);
+    column-gap: 0.85rem;
+    margin-inline: -1rem;
+    padding: 1.25rem 1rem 1.3rem;
+    border-bottom-color: var(--rule);
+  }
+
+  /* The rows already reach the edges; the hover sheet (a narrow window
+     with a mouse) stays inside them. */
+  :root[data-design="focus"] .queue-item::after {
+    inset: 0;
+    border-radius: 0;
+  }
+
+  :root[data-design="focus"] .queue-item::before {
+    justify-self: end;
+    padding-top: 0;
+    color: color-mix(in srgb, var(--accent) 70%, var(--ink-soft));
+    font-size: 2.3rem;
+    font-variation-settings: "opsz" 48;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  :root[data-design="focus"] .queue-title {
+    font-size: 1.2rem;
+    line-height: 1.28;
+  }
+
+  :root[data-design="focus"] .queue-item:first-child {
+    padding-block: 1.6rem 1.6rem;
+  }
+
+  :root[data-design="focus"] .queue-item:first-child::before {
+    color: var(--accent);
+    font-size: 3.6rem;
+    line-height: 0.9;
+  }
+
+  :root[data-design="focus"] .queue-item:first-child .queue-title {
+    font-size: 1.6rem;
+    line-height: 1.15;
+  }
+
+  /* The library, collections and the latest saved: the same edge-to-edge
+     rows, the titles a size up. The swipe panels sit at the row's edges,
+     so they now open from the screen's edges. */
+  :root[data-design="focus"] .shelf {
+    margin-inline: -1rem;
+    border-top: 0;
+    background: linear-gradient(var(--ink) 0 2px, transparent 2px 3px, var(--ink) 3px 4px) 0 0 / 100% 4px no-repeat;
+    padding-top: 4px;
+  }
+
+  :root[data-design="focus"] .entry {
+    border-bottom: 1px solid var(--rule);
+    background: none;
+  }
+
+  :root[data-design="focus"] .entry-body {
+    padding-inline: 1rem;
+  }
+
+  :root[data-design="focus"] .entry-title {
+    font-size: 1.22rem;
+  }
+
+  :root[data-design="focus"] :is(.collection-row, .queue-recent li, .queue-shelf) {
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
+
+  :root[data-design="focus"] :is(.page-title, .article-title) {
+    font-size: 2.5rem;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+  }
+
+  /* Reading progress: a lit ledge at the foot of the screen, the track
+     always there so the share left to read shows too. */
+  :root[data-design="focus"] .reading-progress {
+    inset: auto 0 0;
+    height: 5px;
+    background: var(--shade);
+  }
+
+  :root[data-design="focus"] .reading-progress-bar {
+    background: linear-gradient(90deg, var(--shade-accent), #e7c987);
+  }
+
+  :root[data-design="focus"] .reading-progress-bar::after {
+    content: none;
   }
 }
 

@@ -66,13 +66,9 @@ At the foot of every page, **Design** switches the app's look in place. The choi
 |---|---|
 | Current | The app as it is, and the default |
 | Current, new motion | The current design with reworked animations |
-| Reading queue | The home starts with what is left to read, on warm paper |
-| Shelf | Collections as books on a shelf |
 | Poster | Bold type and blocks of color |
-| Riso | A two-ink risograph print |
-| Focus | The reading queue as one calm column, with its own palette |
-| Herbarium | Collections as pressed specimen sheets |
-| Darkroom | Contact sheets under a safelight |
+| Riso | A risograph print in spot inks, one per collection |
+| Focus | Unread first, in one calm column under a reading lamp |
 
 Each design's styles live in `apps/web/src/app/designs/<name>/`, scoped to its `data-design` or `data-layout`, and the list is in `apps/web/src/config/design.ts`.
 

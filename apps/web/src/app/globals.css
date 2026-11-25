@@ -859,8 +859,11 @@ body::before {
   border-color: var(--ink-soft);
 }
 
+/* minmax(0, 1fr): a long row inside (the suggested tags) scrolls within the
+   field instead of widening the form past the screen. */
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
 }
 
@@ -1773,6 +1776,7 @@ body:has(.article-with-toc) .masthead-inner {
 
 .editor {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   padding-top: 1.25rem;
 }
