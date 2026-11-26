@@ -3127,18 +3127,28 @@ body:has(.article-with-toc) .masthead-inner {
     }
   }
 
+  /* Grip and title stay compact: the options start about 2rem down. */
+  .masthead-tools .design-panel {
+    gap: 0;
+  }
+
   .masthead-tools .design-panel::before {
     content: "";
     justify-self: center;
     width: 2.25rem;
-    height: 0.3rem;
-    margin-top: 0.5rem;
+    height: 0.25rem;
+    margin-top: 0.4rem;
     border-radius: 999px;
     background: var(--rule);
   }
 
   .masthead-tools .design-fieldset {
-    padding: 0.25rem 0.6rem 0.6rem;
+    padding: 0 0.5rem 0.5rem;
+  }
+
+  .masthead-tools .design-panel legend {
+    padding: 0.2rem 0.6rem 0.15rem;
+    line-height: 1.3;
   }
 
   .design-panel[open]::backdrop {
