@@ -104,6 +104,45 @@ start: node-check migrate build ## Build and run the app as in production: the c
 	(cd $(WEB_DIR) && npm start) & \
 	wait
 
+.PHONY: serve
+serve: node-check $(DB_READY) ## Run the app already built by make build, without building: what the LaunchAgent runs
+	@test -x $(API_DIR)/bin/api && test -x $(API_DIR)/bin/migrate && test -f $(WEB_DIR)/.next/BUILD_ID || { \
+		echo 'The app is not built yet: run make build'; exit 1; }
+	$(API_DIR)/bin/migrate up
+	@trap 'kill 0' EXIT; \
+	$(API_DIR)/bin/api & \
+	(cd $(WEB_DIR) && npm start) & \
+	wait
+
+# The LaunchAgent that starts the app at login (deploy/launchd). The API
+# origin is kept only when given on the command line, as in
+# make agent-install API_ORIGIN='http://[::1]:8080'; otherwise .env decides.
+AGENT_LABEL := com.readvault.app
+AGENT_PLIST := $(HOME)/Library/LaunchAgents/$(AGENT_LABEL).plist
+AGENT_LOG := $(HOME)/Library/Logs/readvault.log
+AGENT_API_ORIGIN := $(if $(filter command line,$(origin API_ORIGIN)),$(API_ORIGIN))
+GUI := gui/$(shell id -u)
+
+.PHONY: agent-install
+agent-install: build ## Build, then start the app at every login with a LaunchAgent (log in ~/Library/Logs/readvault.log)
+	@-launchctl bootout $(GUI)/$(AGENT_LABEL) 2>/dev/null; true
+	@mkdir -p $(dir $(AGENT_PLIST)) $(dir $(AGENT_LOG))
+	sed -e 's|@REPO@|$(CURDIR)|g' -e 's|@LOG@|$(AGENT_LOG)|g' -e 's|@API_ORIGIN@|$(AGENT_API_ORIGIN)|g' \
+		deploy/launchd/$(AGENT_LABEL).plist > $(AGENT_PLIST)
+	plutil -lint $(AGENT_PLIST)
+	launchctl bootstrap $(GUI) $(AGENT_PLIST)
+	@echo 'started; the app comes up on http://localhost:3001 once Postgres is ready'
+
+.PHONY: agent-restart
+agent-restart: ## Restart the LaunchAgent's app, for example after make build
+	launchctl kickstart -k $(GUI)/$(AGENT_LABEL)
+
+.PHONY: agent-uninstall
+agent-uninstall: ## Stop the app and remove the LaunchAgent (Postgres and Colima keep running)
+	@-launchctl bootout $(GUI)/$(AGENT_LABEL) 2>/dev/null; true
+	rm -f $(AGENT_PLIST)
+	@echo 'removed $(AGENT_LABEL)'
+
 .PHONY: build
 build: node-check $(WEB_DIR)/node_modules ## Build the API binaries and the production web app
 	cd $(API_DIR) && go build -o bin/api ./cmd/api && go build -o bin/migrate ./cmd/migrate

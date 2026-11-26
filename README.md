@@ -48,6 +48,18 @@ To work on the code, run `make dev` instead: the API runs from source and the we
 
 The first `make` run creates `.env` with a random database password; edit it to change ports or limits (`.env.example` lists every variable). `make dev` checks that Node.js 22 or later comes first on `PATH`, installs the web app's dependencies the first time and again whenever `apps/web/package-lock.json` changes (for example after a pull that adds one), and stops everything with Ctrl+C. `make start` does the same. Go downloads the API's modules on its own the first time it runs. If no Docker engine is running, `make` says so and stops. Postgres keeps running in Docker; stop it with `make db-down`. The data stays in the `db-data` volume, inside Colima's virtual machine: `colima stop` keeps it, `colima delete` deletes it.
 
+### Start it at login
+
+To have ReadVault running without a terminal, install it as a macOS LaunchAgent:
+
+```bash
+make agent-install          # build, then start the app now and at every login
+make build && make agent-restart   # after pulling new code
+make agent-uninstall        # stop it and remove the agent
+```
+
+The agent (`com.readvault.app`, from `deploy/launchd`) starts Colima when it is down, then runs `make serve`: Postgres, pending migrations and the already built API and web app, without building again. launchd starts it again if it stops. Its output goes to `~/Library/Logs/readvault.log`. When another program holds `127.0.0.1:8080`, give the API's IPv6 address so the web app reaches the right server: `make agent-install API_ORIGIN='http://[::1]:8080'`. The agent keeps an `API_ORIGIN` only when it is given on that command line; otherwise `.env` decides.
+
 ### Install as an app
 
 ReadVault can be installed from the browser and then opens in its own window, with its icon in the dock, start menu or home screen. Browsers offer this only on `http://localhost` or over HTTPS, so on another device open it through an HTTPS address (for example one from `tailscale serve`), not `http://<ip>:3001`.
@@ -56,7 +68,7 @@ ReadVault can be installed from the browser and then opens in its own window, wi
 - **Android (Chrome)**: menu ⋮ → **Add to Home screen** → **Install**.
 - **iPhone or iPad (Safari)**: Share → **Add to Home Screen**.
 
-The installed app is the same site: it needs `make start` running and shows the same library.
+The installed app is the same site: it needs `make start` or the LaunchAgent running and shows the same library.
 
 ### Design proposals
 
@@ -82,6 +94,9 @@ Each design's styles live in `apps/web/src/app/designs/<name>/`, scoped to its `
 | `make test` | Runs the unit tests (no database needed) |
 | `make test-integration` | Runs the integration tests against the Compose Postgres |
 | `make lint` | Checks Go formatting, runs `go vet` (and golangci-lint when installed), typechecks the web app |
+| `make serve` | Starts Postgres, applies migrations and runs the app built by `make build`, without building again |
+| `make agent-install` | Builds, then starts the app now and at every login with a LaunchAgent; log in `~/Library/Logs/readvault.log` |
+| `make agent-restart` / `make agent-uninstall` | Restarts the LaunchAgent's app, or stops it and removes the agent |
 | `make build` | Builds `services/api/bin/api`, `services/api/bin/migrate` and the production web app |
 | `make db-up` / `make db-down` | Starts or stops Postgres |
 | `make docker-check` | Checks that Colima is running; `make db-up` runs it first |
