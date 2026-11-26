@@ -2949,6 +2949,9 @@ body:has(.article-with-toc) .masthead-inner {
   padding: 0;
   color: var(--ink);
   overflow-y: auto;
+  /* WebKit sizes this bottom-anchored dialog to its max-height and would
+     stretch the grid rows into a blank band above the title. */
+  align-content: start;
   border-radius: 0.9rem;
   opacity: 0;
   transform: translateY(-0.35rem) scale(0.98);
