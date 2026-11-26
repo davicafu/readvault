@@ -22,6 +22,7 @@ export function DesignPicker() {
   const [switching, startSwitching] = useTransition();
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
 
   // Close on a click outside or Escape, like the bell.
   useEffect(() => {
@@ -51,9 +52,18 @@ export function DesignPicker() {
     startSwitching(() => router.refresh());
   };
 
+  // A tap, a click, Enter or Space settles the choice and closes the menu;
+  // arrow keys (whose synthetic click has detail 0) keep it open, so a
+  // keyboard can step through the designs. Focus goes back to the button.
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
+
   return (
     <div className="design-menu" ref={root}>
       <button
+        ref={button}
         type="button"
         className="bell-button design-button"
         aria-label="Design"
@@ -74,6 +84,16 @@ export function DesignPicker() {
                 value={d.id}
                 checked={picked === d.id}
                 onChange={() => pick(d.id)}
+                onClick={(e) => {
+                  if (e.detail > 0) close();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    if (picked !== d.id) pick(d.id);
+                    close();
+                  }
+                }}
               />
               <span className="design-option-text">
                 <span className="design-option-name">{d.label}</span>
