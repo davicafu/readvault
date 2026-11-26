@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition, type CSSProperties } from "react";
 
 import { DESIGN_COOKIE, designs, layoutOf, type Design } from "@/config/design";
 
@@ -29,6 +29,9 @@ export function DesignPicker() {
   const router = useRouter();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDialogElement>(null);
+  // How the last choice was made: a pointer settles it at once, the keyboard
+  // may still be stepping through the designs with the arrow keys.
+  const via = useRef<"pointer" | "key">("key");
 
   // Open the panel under the button (the phone layout ignores the position
   // and docks it at the bottom), with focus on the chosen design.
@@ -54,9 +57,9 @@ export function DesignPicker() {
     startSwitching(() => router.refresh());
   };
 
-  // A tap, a click, Enter or Space settles the choice and closes the menu;
-  // arrow keys (whose synthetic click has detail 0) keep it open, so a
-  // keyboard can step through the designs. Closing gives focus back to the
+  // A tap, a click, Enter or Space settles the choice and closes the menu
+  // (the page restyles behind it as it leaves); arrow keys keep it open, so
+  // a keyboard can step through the designs. Closing gives focus back to the
   // button.
   const close = () => panel.current?.close();
 
@@ -81,6 +84,8 @@ export function DesignPicker() {
         className="bell-panel design-panel"
         aria-label="Design"
         onClose={() => setOpen(false)}
+        onPointerDown={() => (via.current = "pointer")}
+        onKeyDown={() => (via.current = "key")}
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}
@@ -94,9 +99,13 @@ export function DesignPicker() {
                 name="design"
                 value={d.id}
                 checked={picked === d.id}
-                onChange={() => pick(d.id)}
-                onClick={(e) => {
-                  if (e.detail > 0) close();
+                className="visually-hidden"
+                onChange={() => {
+                  pick(d.id);
+                  if (via.current === "pointer") close();
+                }}
+                onClick={() => {
+                  if (via.current === "pointer") close();
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -106,10 +115,16 @@ export function DesignPicker() {
                   }
                 }}
               />
+              <span
+                className="design-swatch"
+                aria-hidden="true"
+                style={{ "--sw-a": d.swatch[0], "--sw-b": d.swatch[1], "--sw-c": d.swatch[2] } as CSSProperties}
+              />
               <span className="design-option-text">
                 <span className="design-option-name">{d.label}</span>
                 <span className="design-option-note">{d.note}</span>
               </span>
+              <ActionIcon name="save" className="design-check" />
             </label>
           ))}
         </fieldset>

@@ -336,13 +336,14 @@
 
 /* Menus and panels open out of what opened them: the search's suggestions
    and help drop from the field, the bell's and the design picker's panels
-   from their buttons at the right. They close at once. */
+   from their buttons at the right. They close at once. The design picker
+   has its own opening (globals.css). */
 :root[data-design="aurora"] :is(.header-search-menu, .header-search-help) {
   transform-origin: top center;
   animation: mv-menu var(--mv-quick) var(--mv-ease-out);
 }
 
-:root[data-design="aurora"] .bell-panel {
+:root[data-design="aurora"] .bell-panel:not(.design-panel) {
   transform-origin: top right;
   transition:
     opacity var(--mv-quick) ease,
