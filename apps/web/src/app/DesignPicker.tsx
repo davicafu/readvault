@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 
 import { DESIGN_COOKIE, designs, layoutOf, type Design } from "@/config/design";
 
@@ -15,31 +15,33 @@ const MAX_AGE = 60 * 60 * 24 * 365;
  * The header's design menu. Picking a design changes the look at once; the
  * server then renders the parts whose structure differs (the home of the
  * reading queue designs).
+ *
+ * The panel is a modal dialog, so the browser draws it in its top layer,
+ * above everything on the page whatever its stacking (Safari on iOS paints
+ * the folders' 3D sheets over positioned elements), and a tap outside it
+ * only closes it instead of reaching the page beneath. Escape closes it too.
+ * On a phone it rises from the bottom.
  */
 export function DesignPicker() {
   const [picked, setPicked] = useState(useDesign());
   const [open, setOpen] = useState(false);
   const [switching, startSwitching] = useTransition();
   const router = useRouter();
-  const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDialogElement>(null);
 
-  // Close on a click outside or Escape, like the bell.
-  useEffect(() => {
-    if (!open) return;
-    const onClick = (e: MouseEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onClick);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onClick);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  // Open the panel under the button (the phone layout ignores the position
+  // and docks it at the bottom), with focus on the chosen design.
+  const show = () => {
+    const r = button.current?.getBoundingClientRect();
+    const dialog = panel.current;
+    if (!r || !dialog) return;
+    dialog.style.setProperty("--panel-top", `${Math.round(r.bottom + 8)}px`);
+    dialog.style.setProperty("--panel-right", `${Math.round(window.innerWidth - r.right)}px`);
+    dialog.showModal();
+    dialog.querySelector<HTMLInputElement>("input:checked")?.focus();
+    setOpen(true);
+  };
 
   const pick = (next: Design) => {
     setPicked(next);
@@ -54,27 +56,36 @@ export function DesignPicker() {
 
   // A tap, a click, Enter or Space settles the choice and closes the menu;
   // arrow keys (whose synthetic click has detail 0) keep it open, so a
-  // keyboard can step through the designs. Focus goes back to the button.
-  const close = () => {
-    setOpen(false);
-    button.current?.focus();
-  };
+  // keyboard can step through the designs. Closing gives focus back to the
+  // button.
+  const close = () => panel.current?.close();
 
   return (
-    <div className="design-menu" ref={root}>
+    <div className="design-menu">
       <button
         ref={button}
         type="button"
         className="bell-button design-button"
         aria-label="Design"
+        aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="design-panel"
-        onClick={() => setOpen(!open)}
+        onClick={show}
       >
         <ActionIcon name="design" className="bell-icon" />
       </button>
-      {open ? (
-        <fieldset id="design-panel" className="bell-panel design-panel" aria-busy={switching}>
+      {/* A click whose target is the dialog itself landed on its backdrop. */}
+      <dialog
+        ref={panel}
+        id="design-panel"
+        className="bell-panel design-panel"
+        aria-label="Design"
+        onClose={() => setOpen(false)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) close();
+        }}
+      >
+        <fieldset className="design-fieldset" aria-busy={switching}>
           <legend>Design</legend>
           {designs.map((d) => (
             <label key={d.id} className="design-option">
@@ -102,7 +113,7 @@ export function DesignPicker() {
             </label>
           ))}
         </fieldset>
-      ) : null}
+      </dialog>
     </div>
   );
 }

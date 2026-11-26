@@ -2932,10 +2932,47 @@ body:has(.article-with-toc) .masthead-inner {
   flex: none;
 }
 
-.design-panel {
+/* The design panel is a modal dialog in the browser's top layer: fixed
+   under the button (DesignPicker sets --panel-top and --panel-right), and
+   docked at the bottom of the screen on a phone. Its padding sits on the
+   fieldset, so a click on the dialog box itself means the backdrop. */
+.masthead-tools .design-panel {
+  position: fixed;
+  inset: auto;
+  top: var(--panel-top, 4rem);
+  right: var(--panel-right, 1rem);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  overflow-y: auto;
+  max-height: calc(100dvh - var(--panel-top, 4rem) - 1rem);
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out;
+}
+
+.masthead-tools .design-panel:not([open]) {
+  display: none;
+}
+
+@starting-style {
+  .masthead-tools .design-panel[open] {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+}
+
+.design-panel::backdrop {
+  background: transparent;
+}
+
+.design-fieldset {
+  display: grid;
   gap: 0.25rem;
   margin: 0;
   padding: 0.6rem;
+  border: 0;
   min-inline-size: 0;
 }
 
@@ -2947,7 +2984,7 @@ body:has(.article-with-toc) .masthead-inner {
   color: var(--ink-soft);
 }
 
-.design-panel[aria-busy="true"] {
+.design-fieldset[aria-busy="true"] {
   cursor: progress;
 }
 
@@ -2996,5 +3033,38 @@ body:has(.article-with-toc) .masthead-inner {
   .masthead-tools .bell {
     order: 0;
     margin-left: 0;
+  }
+
+  /* A sheet that rises from the bottom, in reach of a thumb. */
+  .masthead-tools .design-panel {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 85dvh;
+    border-bottom: 0;
+    border-radius: 1rem 1rem 0 0;
+  }
+
+  .masthead-tools .design-fieldset {
+    padding: 0.75rem 0.75rem calc(0.9rem + env(safe-area-inset-bottom));
+  }
+
+  @starting-style {
+    .masthead-tools .design-panel[open] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+  }
+
+  .design-panel::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .masthead-tools .design-panel {
+    transition: none;
   }
 }
