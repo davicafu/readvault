@@ -111,53 +111,25 @@ serve: node-check $(DB_READY) ## Run the app already built by make build, withou
 	$(API_DIR)/bin/migrate up
 	@deploy/run-together.sh 'exec $(API_DIR)/bin/api' 'cd $(WEB_DIR) && exec npm start'
 
-# The LaunchAgent that starts the app at login (deploy/launchd). The API
-# origin is kept only when given on the command line, as in
-# make agent-install API_ORIGIN='http://[::1]:8080'; otherwise .env decides.
-# The agent also gets this PATH, where make found Node and the tools.
-AGENT_LABEL := com.readvault.app
-AGENT_PLIST := $(HOME)/Library/LaunchAgents/$(AGENT_LABEL).plist
-AGENT_LOG := $(HOME)/Library/Logs/readvault.log
-AGENT_API_ORIGIN := $(if $(filter command line,$(origin API_ORIGIN)),$(API_ORIGIN))
-GUI := gui/$(shell id -u)
-# How long to wait, in seconds, for launchd to let the agent go.
-AGENT_UNLOAD_TIMEOUT := 30
-
-# Unloads the agent, then waits until launchd has let it go: bootstrapping it
-# again while launchd still holds it fails.
-define AGENT_BOOTOUT
-launchctl bootout $(GUI)/$(AGENT_LABEL) 2>/dev/null || true; \
-for i in $$(seq 1 $(AGENT_UNLOAD_TIMEOUT)); do launchctl print $(GUI)/$(AGENT_LABEL) >/dev/null 2>&1 || exit 0; sleep 1; done; \
-echo 'launchd still holds $(AGENT_LABEL) after $(AGENT_UNLOAD_TIMEOUT) s' >&2; exit 1
-endef
+# The LaunchAgent that starts the app at login, managed by
+# deploy/launchd/agent.sh. The agent gets the PATH make runs with, where it
+# found Node and the tools. The API origin is kept only when given on the
+# command line, as in make agent-install API_ORIGIN='http://[::1]:8080';
+# otherwise .env decides.
+AGENT := deploy/launchd/agent.sh
 
 .PHONY: agent-install
+agent-install: export READVAULT_API_ORIGIN := $(if $(filter command line,$(origin API_ORIGIN)),$(API_ORIGIN))
 agent-install: build ## Build, then start the app at every login with a LaunchAgent (log in ~/Library/Logs/readvault.log)
-	@($(AGENT_BOOTOUT))
-	@mkdir -p $(dir $(AGENT_PLIST)) $(dir $(AGENT_LOG))
-	@# plutil writes each value as given, escaped for the plist (-insert for the
-	@# array, where -replace would add an element); the values come
-	@# from the environment (this Makefile exports its variables), so no
-	@# character in them needs quoting here.
-	cp deploy/launchd/$(AGENT_LABEL).plist "$$AGENT_PLIST"
-	plutil -insert ProgramArguments.0 -string "$$(pwd)/deploy/launchd/run.sh" "$$AGENT_PLIST"
-	plutil -replace WorkingDirectory -string "$$(pwd)" "$$AGENT_PLIST"
-	plutil -replace EnvironmentVariables.READVAULT_API_ORIGIN -string "$$AGENT_API_ORIGIN" "$$AGENT_PLIST"
-	plutil -replace EnvironmentVariables.READVAULT_LOG -string "$$AGENT_LOG" "$$AGENT_PLIST"
-	plutil -replace EnvironmentVariables.READVAULT_PATH -string "$$PATH" "$$AGENT_PLIST"
-	plutil -lint $(AGENT_PLIST)
-	launchctl bootstrap $(GUI) $(AGENT_PLIST)
-	@echo 'started; it answers once Colima and Postgres are up (log: $(AGENT_LOG))'
+	$(AGENT) install
 
 .PHONY: agent-restart
 agent-restart: ## Restart the LaunchAgent's app, for example after make build
-	launchctl kickstart -k $(GUI)/$(AGENT_LABEL)
+	$(AGENT) restart
 
 .PHONY: agent-uninstall
 agent-uninstall: ## Stop the app and remove the LaunchAgent (Postgres and Colima keep running)
-	@($(AGENT_BOOTOUT))
-	rm -f $(AGENT_PLIST)
-	@echo 'removed $(AGENT_LABEL)'
+	$(AGENT) uninstall
 
 .PHONY: build
 build: node-check $(WEB_DIR)/node_modules ## Build the API binaries and the production web app

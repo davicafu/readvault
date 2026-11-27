@@ -1,36 +1,25 @@
 #!/bin/bash
-# Run by the com.readvault.app LaunchAgent (make agent-install): starts Colima
-# when it is down, then the built app with `make serve`. launchd starts it at
-# login and again whenever it stops. deploy/test.sh sources it to test the
-# functions below.
+# Run by the com.readvault.app LaunchAgent (deploy/launchd/agent.sh): starts
+# Colima when it is down, then the built app with `make serve`. launchd starts
+# it at login and again whenever it stops. deploy/test.sh sources it to test
+# the functions below.
 
-# Output goes to READVAULT_LOG (set by the plist). It is rotated once it
-# passes READVAULT_LOG_MAX_BYTES (10 MB by default), keeping one older file
-# next to it, so it never grows without bound.
+# The app writes straight to READVAULT_LOG (set by the plist), opened for
+# appending. While it runs, the log is checked every minute; past
+# READVAULT_LOG_MAX_BYTES (10 MB by default) it is copied to LOG.1 and emptied
+# in place, so the app keeps writing to the same file, from its start.
 LOG=${READVAULT_LOG:-$HOME/Library/Logs/readvault.log}
 LOG_MAX_BYTES=${READVAULT_LOG_MAX_BYTES:-10485760}
+LOG_CHECK_SECONDS=60
 
 rotate_log() {
 	if [ "$(stat -f %z "$LOG" 2>/dev/null || echo 0)" -gt "$LOG_MAX_BYTES" ]; then
-		mv -f "$LOG" "$LOG.1" 2>/dev/null || true
+		cp -f "$LOG" "$LOG.1" 2>/dev/null && : 2>/dev/null >"$LOG" || true
 	fi
 }
 
-# Appends each line to the log and checks its size every 200 lines. It never
-# stops before its input ends: a failed write (a full disk, a removed folder)
-# drops the line, as a dead reader would break the app's output. It ignores
-# the signals that stop the app (make serve ends with kill 0), so it still
-# writes the last lines.
-write_log() {
-	trap '' TERM INT HUP
-	set +e
-	local line n=0
-	while IFS= read -r line || [ -n "$line" ]; do
-		printf '%s\n' "$line" 2>/dev/null >>"$LOG"
-		n=$((n + 1))
-		if [ $((n % 200)) -eq 0 ]; then rotate_log; fi
-	done
-	return 0
+watch_log() {
+	while sleep "$LOG_CHECK_SECONDS"; do rotate_log; done
 }
 
 # Prints the PATH the login shell sets up (~/.zprofile: Homebrew, the QEMU
@@ -51,17 +40,20 @@ login_path() {
 
 main() {
 	set -euo pipefail
-	cd "$(dirname "$0")/../.."
 	mkdir -p "$(dirname "$LOG")"
 	rotate_log
-	exec > >(write_log) 2>&1
+	exec >>"$LOG" 2>&1
+	cd "$(dirname "$0")/../.."
+
+	if [ -z "${READVAULT_PATH:-}" ]; then
+		echo "warning: this LaunchAgent was installed by an older version; run make agent-install again"
+	fi
 
 	# launchd starts with a bare PATH. Use the PATH make agent-install ran with
 	# (READVAULT_PATH, where it found Node) and the login shell's.
-	local lpath
+	local lpath tool
 	lpath=$(login_path)
 	export PATH="${READVAULT_PATH:+$READVAULT_PATH:}${lpath:+$lpath:}/usr/bin:/bin:/usr/sbin:/sbin"
-	local tool
 	for tool in colima docker node; do
 		command -v "$tool" >/dev/null || {
 			echo "$tool is not on PATH ($PATH); run make agent-install from a shell that finds it"
@@ -73,6 +65,9 @@ main() {
 	if ! colima status >/dev/null 2>&1; then
 		colima start
 	fi
+
+	# Stopped with the rest of the app's process group when make serve ends.
+	watch_log &
 
 	# READVAULT_API_ORIGIN comes from the plist when make agent-install was
 	# given an API_ORIGIN; otherwise the one in .env applies.
