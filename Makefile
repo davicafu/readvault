@@ -101,21 +101,15 @@ dev: node-check migrate $(WEB_DIR)/node_modules ## Run Postgres (unless DB=exter
 start: build ## Build and run the app as in production: the compiled API on :8080 and the built web app on :3001
 	@$(MAKE) --no-print-directory serve
 
-# The API and the web app run side by side. When either stops, the other is
-# stopped too and serve fails, so whatever supervises it (launchd for the
-# LaunchAgent) starts both again. It polls because macOS's bash 3.2 has no
-# wait -n.
+# The API and the web app run side by side (deploy/run-together.sh): when
+# either stops, the other is stopped too and serve fails, so whatever
+# supervises it (launchd for the LaunchAgent) starts both again.
 .PHONY: serve
 serve: node-check $(DB_READY) ## Run the app already built by make build, without building: what the LaunchAgent runs
 	@test -x $(API_DIR)/bin/api && test -x $(API_DIR)/bin/migrate && test -f $(WEB_DIR)/.next/BUILD_ID || { \
 		echo 'The app is not built yet: run make build'; exit 1; }
 	$(API_DIR)/bin/migrate up
-	@trap 'kill 0' EXIT; \
-	$(API_DIR)/bin/api & api=$$!; \
-	(cd $(WEB_DIR) && exec npm start) & web=$$!; \
-	while kill -0 $$api 2>/dev/null && kill -0 $$web 2>/dev/null; do sleep 2; done; \
-	echo 'the API or the web app stopped; stopping the other' >&2; \
-	exit 1
+	@deploy/run-together.sh 'exec $(API_DIR)/bin/api' 'cd $(WEB_DIR) && exec npm start'
 
 # The LaunchAgent that starts the app at login (deploy/launchd). The API
 # origin is kept only when given on the command line, as in
@@ -126,21 +120,31 @@ AGENT_PLIST := $(HOME)/Library/LaunchAgents/$(AGENT_LABEL).plist
 AGENT_LOG := $(HOME)/Library/Logs/readvault.log
 AGENT_API_ORIGIN := $(if $(filter command line,$(origin API_ORIGIN)),$(API_ORIGIN))
 GUI := gui/$(shell id -u)
+# How long to wait, in seconds, for launchd to let the agent go.
+AGENT_UNLOAD_TIMEOUT := 30
 
 # Unloads the agent, then waits until launchd has let it go: bootstrapping it
 # again while launchd still holds it fails.
 define AGENT_BOOTOUT
 launchctl bootout $(GUI)/$(AGENT_LABEL) 2>/dev/null || true; \
-for i in $$(seq 1 30); do launchctl print $(GUI)/$(AGENT_LABEL) >/dev/null 2>&1 || exit 0; sleep 1; done; \
-echo 'launchd still holds $(AGENT_LABEL) after 30 s' >&2; exit 1
+for i in $$(seq 1 $(AGENT_UNLOAD_TIMEOUT)); do launchctl print $(GUI)/$(AGENT_LABEL) >/dev/null 2>&1 || exit 0; sleep 1; done; \
+echo 'launchd still holds $(AGENT_LABEL) after $(AGENT_UNLOAD_TIMEOUT) s' >&2; exit 1
 endef
 
 .PHONY: agent-install
 agent-install: build ## Build, then start the app at every login with a LaunchAgent (log in ~/Library/Logs/readvault.log)
 	@($(AGENT_BOOTOUT))
 	@mkdir -p $(dir $(AGENT_PLIST)) $(dir $(AGENT_LOG))
-	sed -e 's|@REPO@|$(CURDIR)|g' -e 's|@LOG@|$(AGENT_LOG)|g' -e 's|@PATH@|$(PATH)|g' \
-		-e 's|@API_ORIGIN@|$(AGENT_API_ORIGIN)|g' deploy/launchd/$(AGENT_LABEL).plist > $(AGENT_PLIST)
+	@# plutil writes each value as given, escaped for the plist (-insert for the
+	@# array, where -replace would add an element); the values come
+	@# from the environment (this Makefile exports its variables), so no
+	@# character in them needs quoting here.
+	cp deploy/launchd/$(AGENT_LABEL).plist "$$AGENT_PLIST"
+	plutil -insert ProgramArguments.0 -string "$$(pwd)/deploy/launchd/run.sh" "$$AGENT_PLIST"
+	plutil -replace WorkingDirectory -string "$$(pwd)" "$$AGENT_PLIST"
+	plutil -replace EnvironmentVariables.READVAULT_API_ORIGIN -string "$$AGENT_API_ORIGIN" "$$AGENT_PLIST"
+	plutil -replace EnvironmentVariables.READVAULT_LOG -string "$$AGENT_LOG" "$$AGENT_PLIST"
+	plutil -replace EnvironmentVariables.READVAULT_PATH -string "$$PATH" "$$AGENT_PLIST"
 	plutil -lint $(AGENT_PLIST)
 	launchctl bootstrap $(GUI) $(AGENT_PLIST)
 	@echo 'started; it answers once Colima and Postgres are up (log: $(AGENT_LOG))'
@@ -161,8 +165,9 @@ build: node-check $(WEB_DIR)/node_modules ## Build the API binaries and the prod
 	cd $(WEB_DIR) && npm run build
 
 .PHONY: test
-test: ## Run unit tests (no database needed)
+test: ## Run unit tests (no database needed), and the tests of the scripts in deploy
 	cd $(API_DIR) && go test -race ./...
+	deploy/test.sh
 
 .PHONY: test-integration
 test-integration: $(DB_READY) ## Run integration tests against the compose Postgres (or DATABASE_URL with DB=external)

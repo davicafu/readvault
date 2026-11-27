@@ -1,26 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Template for make agent-install, which fills in @REPO@, @LOG@, @PATH@
-     and @API_ORIGIN@ and writes it to ~/Library/LaunchAgents. run.sh writes
-     and rotates the log itself. -->
+<!-- Template for make agent-install, which copies it to ~/Library/LaunchAgents
+     and sets the values marked "set by make agent-install" with plutil.
+     run.sh writes and rotates the log itself. -->
 <plist version="1.0">
 <dict>
 	<key>Label</key>
 	<string>com.readvault.app</string>
+	<!-- make agent-install adds deploy/launchd/run.sh in the repository. -->
 	<key>ProgramArguments</key>
-	<array>
-		<string>@REPO@/deploy/launchd/run.sh</string>
-	</array>
+	<array/>
 	<key>WorkingDirectory</key>
-	<string>@REPO@</string>
+	<string>set by make agent-install: the repository</string>
 	<key>EnvironmentVariables</key>
 	<dict>
 		<key>READVAULT_API_ORIGIN</key>
-		<string>@API_ORIGIN@</string>
+		<string>set by make agent-install: its API_ORIGIN, or empty</string>
 		<key>READVAULT_LOG</key>
-		<string>@LOG@</string>
+		<string>set by make agent-install: the log file</string>
 		<key>READVAULT_PATH</key>
-		<string>@PATH@</string>
+		<string>set by make agent-install: its PATH</string>
 	</dict>
 	<key>RunAtLoad</key>
 	<true/>

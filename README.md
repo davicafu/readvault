@@ -93,7 +93,7 @@ Each design's styles live in `apps/web/src/app/designs/<name>/`, scoped to its `
 | `make dev` | Starts Postgres, applies migrations, runs the API from source and the web app in development mode, for working on the code |
 | `make migrate` | Applies pending migrations |
 | `make migrate-down` | Rolls back the last migration |
-| `make test` | Runs the unit tests (no database needed) |
+| `make test` | Runs the unit tests and the tests of the scripts in `deploy` (no database needed) |
 | `make test-integration` | Runs the integration tests against the Compose Postgres |
 | `make lint` | Checks Go formatting, runs `go vet` (and golangci-lint when installed), typechecks the web app |
 | `make serve` | Starts Postgres, applies migrations and runs the app built by `make build`, without building again |
