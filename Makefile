@@ -98,40 +98,52 @@ dev: node-check migrate $(WEB_DIR)/node_modules ## Run Postgres (unless DB=exter
 	wait
 
 .PHONY: start
-start: node-check migrate build ## Build and run the app as in production: the compiled API on :8080 and the built web app on :3001
-	@trap 'kill 0' EXIT; \
-	$(API_DIR)/bin/api & \
-	(cd $(WEB_DIR) && npm start) & \
-	wait
+start: build ## Build and run the app as in production: the compiled API on :8080 and the built web app on :3001
+	@$(MAKE) --no-print-directory serve
 
+# The API and the web app run side by side. When either stops, the other is
+# stopped too and serve fails, so whatever supervises it (launchd for the
+# LaunchAgent) starts both again. It polls because macOS's bash 3.2 has no
+# wait -n.
 .PHONY: serve
 serve: node-check $(DB_READY) ## Run the app already built by make build, without building: what the LaunchAgent runs
 	@test -x $(API_DIR)/bin/api && test -x $(API_DIR)/bin/migrate && test -f $(WEB_DIR)/.next/BUILD_ID || { \
 		echo 'The app is not built yet: run make build'; exit 1; }
 	$(API_DIR)/bin/migrate up
 	@trap 'kill 0' EXIT; \
-	$(API_DIR)/bin/api & \
-	(cd $(WEB_DIR) && npm start) & \
-	wait
+	$(API_DIR)/bin/api & api=$$!; \
+	(cd $(WEB_DIR) && exec npm start) & web=$$!; \
+	while kill -0 $$api 2>/dev/null && kill -0 $$web 2>/dev/null; do sleep 2; done; \
+	echo 'the API or the web app stopped; stopping the other' >&2; \
+	exit 1
 
 # The LaunchAgent that starts the app at login (deploy/launchd). The API
 # origin is kept only when given on the command line, as in
 # make agent-install API_ORIGIN='http://[::1]:8080'; otherwise .env decides.
+# The agent also gets this PATH, where make found Node and the tools.
 AGENT_LABEL := com.readvault.app
 AGENT_PLIST := $(HOME)/Library/LaunchAgents/$(AGENT_LABEL).plist
 AGENT_LOG := $(HOME)/Library/Logs/readvault.log
 AGENT_API_ORIGIN := $(if $(filter command line,$(origin API_ORIGIN)),$(API_ORIGIN))
 GUI := gui/$(shell id -u)
 
+# Unloads the agent, then waits until launchd has let it go: bootstrapping it
+# again while launchd still holds it fails.
+define AGENT_BOOTOUT
+launchctl bootout $(GUI)/$(AGENT_LABEL) 2>/dev/null || true; \
+for i in $$(seq 1 30); do launchctl print $(GUI)/$(AGENT_LABEL) >/dev/null 2>&1 || exit 0; sleep 1; done; \
+echo 'launchd still holds $(AGENT_LABEL) after 30 s' >&2; exit 1
+endef
+
 .PHONY: agent-install
 agent-install: build ## Build, then start the app at every login with a LaunchAgent (log in ~/Library/Logs/readvault.log)
-	@-launchctl bootout $(GUI)/$(AGENT_LABEL) 2>/dev/null; true
+	@($(AGENT_BOOTOUT))
 	@mkdir -p $(dir $(AGENT_PLIST)) $(dir $(AGENT_LOG))
-	sed -e 's|@REPO@|$(CURDIR)|g' -e 's|@LOG@|$(AGENT_LOG)|g' -e 's|@API_ORIGIN@|$(AGENT_API_ORIGIN)|g' \
-		deploy/launchd/$(AGENT_LABEL).plist > $(AGENT_PLIST)
+	sed -e 's|@REPO@|$(CURDIR)|g' -e 's|@LOG@|$(AGENT_LOG)|g' -e 's|@PATH@|$(PATH)|g' \
+		-e 's|@API_ORIGIN@|$(AGENT_API_ORIGIN)|g' deploy/launchd/$(AGENT_LABEL).plist > $(AGENT_PLIST)
 	plutil -lint $(AGENT_PLIST)
 	launchctl bootstrap $(GUI) $(AGENT_PLIST)
-	@echo 'started; the app comes up on http://localhost:3001 once Postgres is ready'
+	@echo 'started; it answers once Colima and Postgres are up (log: $(AGENT_LOG))'
 
 .PHONY: agent-restart
 agent-restart: ## Restart the LaunchAgent's app, for example after make build
@@ -139,7 +151,7 @@ agent-restart: ## Restart the LaunchAgent's app, for example after make build
 
 .PHONY: agent-uninstall
 agent-uninstall: ## Stop the app and remove the LaunchAgent (Postgres and Colima keep running)
-	@-launchctl bootout $(GUI)/$(AGENT_LABEL) 2>/dev/null; true
+	@($(AGENT_BOOTOUT))
 	rm -f $(AGENT_PLIST)
 	@echo 'removed $(AGENT_LABEL)'
 

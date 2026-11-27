@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Template for make agent-install, which fills in @REPO@, @LOG@ and
-     @API_ORIGIN@ and writes it to ~/Library/LaunchAgents. -->
+<!-- Template for make agent-install, which fills in @REPO@, @LOG@, @PATH@
+     and @API_ORIGIN@ and writes it to ~/Library/LaunchAgents. run.sh writes
+     and rotates the log itself. -->
 <plist version="1.0">
 <dict>
 	<key>Label</key>
@@ -16,6 +17,10 @@
 	<dict>
 		<key>READVAULT_API_ORIGIN</key>
 		<string>@API_ORIGIN@</string>
+		<key>READVAULT_LOG</key>
+		<string>@LOG@</string>
+		<key>READVAULT_PATH</key>
+		<string>@PATH@</string>
 	</dict>
 	<key>RunAtLoad</key>
 	<true/>
@@ -24,9 +29,5 @@
 	<!-- Colima can take a minute to come up after login; wait between tries. -->
 	<key>ThrottleInterval</key>
 	<integer>30</integer>
-	<key>StandardOutPath</key>
-	<string>@LOG@</string>
-	<key>StandardErrorPath</key>
-	<string>@LOG@</string>
 </dict>
 </plist>

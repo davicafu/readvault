@@ -58,7 +58,9 @@ make build && make agent-restart   # after pulling new code
 make agent-uninstall        # stop it and remove the agent
 ```
 
-The agent (`com.readvault.app`, from `deploy/launchd`) starts Colima when it is down, then runs `make serve`: Postgres, pending migrations and the already built API and web app, without building again. launchd starts it again if it stops. Its output goes to `~/Library/Logs/readvault.log`. When another program holds `127.0.0.1:8080`, give the API's IPv6 address so the web app reaches the right server: `make agent-install API_ORIGIN='http://[::1]:8080'`. The agent keeps an `API_ORIGIN` only when it is given on that command line; otherwise `.env` decides.
+The agent (`com.readvault.app`, from `deploy/launchd`) starts Colima when it is down, then runs `make serve`: Postgres, pending migrations and the already built API and web app, without building again. If the API or the web app stops, the other is stopped too and launchd starts both again. Its output goes to `~/Library/Logs/readvault.log`, which moves to `readvault.log.1` once it passes 10 MB. The agent finds Node, Docker and Colima on the `PATH` that `make agent-install` ran with plus your login shell's, so run it from a terminal where they work.
+
+When another program holds `127.0.0.1:8080`, give the API's IPv6 address so the web app reaches the right server: `make agent-install API_ORIGIN='http://[::1]:8080'`. The agent keeps an `API_ORIGIN` only when it is given on that command line; otherwise `.env` decides. The web app reads it when it starts, not when it is built, so `make build && make agent-restart` keeps it; to change it, run `make agent-install` again.
 
 ### Install as an app
 
